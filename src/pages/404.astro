@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+---
+<Base title="Page introuvable | Aigo, piscinistes" description="Cette page n’existe pas ou a changé d’adresse. Retrouvez l’entretien, le dépannage et la construction de piscine depuis l’accueil d’Aigo." noindex>
+  <section class="nf">
+    <div class="bassin nf__bassin">
+      <div class="bassin__water"><img class="bassin__poster" src="/textures/bassin-poster.webp" alt="" width="1600" height="1200" /><canvas data-water="404" aria-hidden="true"></canvas></div>
+    </div>
+    <div class="wrap nf__text">
+      <p class="data">Erreur 404</p>
+      <h1 class="display">Cette page<br />a pris l’eau.</h1>
+      <p class="lead">L’adresse a peut-être changé. Le reste du site, lui, est bien à flot.</p>
+      <p style="display:flex;flex-wrap:wrap;gap:.7rem"><a class="btn btn--light" href="/">Retour à l’accueil <span class="btn__chip"><Arrow /></span></a><a class="btn btn--ghost" href="/contact/">Nous écrire <span class="btn__chip"><Arrow dir="e" /></span></a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { position: relative; min-height: 100svh; display: grid; align-items: end; padding-block: 8rem 4rem; color: var(--foam); }
+  .nf__bassin { position: absolute; inset: 0.75rem; border-radius: 8px; overflow: clip; }
+  .nf__bassin .bassin__water { position: absolute; inset: 0; }
+  .nf__bassin img, .nf__bassin canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .nf__bassin canvas { opacity: 0; transition: opacity 600ms; }
+  .nf__bassin.is-live canvas { opacity: 1; }
+  .nf__bassin::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(8 54 64 / 0) 30%, rgb(8 54 64 / 0.82)); pointer-events: none; }
+  .nf__text { position: relative; z-index: 1; pointer-events: none; }
+  .nf__text a { pointer-events: auto; }
+  .nf__text .display { margin: 1rem 0 1.4rem; font-size: clamp(3.2rem, 1.4rem + 6vw, 8rem); }
+  .nf__text .lead { color: rgb(233 241 239 / 0.9); margin-bottom: 2rem; }
+</style>

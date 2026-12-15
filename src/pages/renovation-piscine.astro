@@ -1,0 +1,79 @@
+---
+import ServicePage from '../layouts/ServicePage.astro';
+import Photo from '../components/Photo.astro';
+
+const faq = [
+  { q: 'Liner ou membrane armée ?', a: 'Le liner (75/100e) coûte moins cher et convient aux bassins rectangulaires simples ; il dure en général dix à quinze ans. La membrane armée (150/100e), soudée sur place, épouse toutes les formes, résiste mieux au soleil et se répare. Sur un bassin maçonné ancien, c’est souvent la meilleure solution.' },
+  { q: 'Peut-on rénover sans changer la forme du bassin ?', a: 'Oui, c’est le cas le plus courant : nouveau revêtement, nouvelles pièces à sceller, margelles et local technique. On peut aussi ajouter un escalier, réduire la profondeur ou créer une plage immergée en reprenant la structure.' },
+  { q: 'Quand faut-il prévoir une rénovation ?', a: 'Idéalement entre octobre et mars : le bassin est vidé hors saison et prêt pour la remise en route d’avril. Les plannings de printemps se remplissent dès janvier.' },
+];
+---
+<ServicePage
+  title="Rénovation de piscine à Saint-Rémy-de-Provence | Aigo"
+  description="Remplacement de liner, membrane armée, margelles en pierre, local technique : rénovation de piscine dans les Alpilles. Devis gratuit."
+  crumb="Rénovation de piscine"
+  h1={['Rénover', 'sans tout casser.']}
+  kw="Rénovation de piscine dans les Alpilles"
+  lead="Un liner décoloré, des margelles fendues par le gel, un local technique d’un autre temps. Nous reprenons ce qui doit l’être, et seulement ça."
+  photo="piscine-terrasse-pierre-soir"
+  photoAlt="Piscine rectangulaire et plage en pierre au coucher du soleil, transats alignés"
+  toc={[
+    { id: 'revetement', label: 'Changer le revêtement' },
+    { id: 'margelles', label: 'Margelles et plages' },
+    { id: 'local', label: 'Le local technique' },
+    { id: 'transformer', label: 'Transformer le bassin' },
+    { id: 'calendrier', label: 'Le bon moment' },
+  ]}
+  faq={faq}
+  service={{ name: 'Rénovation de piscine', type: 'Pool renovation', description: 'Rénovation de piscine : liner, membrane armée, margelles, local technique et transformation du bassin.' }}
+>
+  <h2 id="revetement">Changer le revêtement</h2>
+  <p>C’est la première rénovation d’un bassin, souvent après dix à quinze ans. Nous vidons, préparons le support, remplaçons les pièces à sceller fatiguées et posons le nouveau revêtement.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th scope="col">Revêtement</th><th scope="col">Pour quels bassins</th><th scope="col">Durée de vie habituelle</th></tr></thead>
+    <tbody>
+      <tr><td>Liner 75/100e</td><td>Formes simples, budget maîtrisé</td><td>10 à 15 ans</td></tr>
+      <tr><td>Membrane armée 150/100e</td><td>Toutes formes, escaliers, débordement</td><td>15 à 25 ans</td></tr>
+      <tr><td>Carrelage ou mosaïque</td><td>Bassins maçonnés, finition minérale</td><td>Plusieurs décennies, joints à reprendre</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="margelles">Margelles et plages</h2>
+  <p>Le gel et le calcaire attaquent les margelles en pierre reconstituée. Nous les remplaçons par de la pierre naturelle du pays, de la pierre reconstituée ou de la céramique grand format, avec une plage qui reste fraîche sous les pieds en plein été.</p>
+
+  <h2 id="local">Le local technique</h2>
+  <p>Une pompe à vitesse variable, un filtre au verre, un électrolyseur avec régulation du pH&#8239;: remplacer les équipements d’un vieux local réduit la consommation électrique et les produits, et rend l’eau plus stable. Nous refaisons aussi le tableau électrique et les canalisations si besoin. Le détail des équipements est sur la page <a href="/pieces-et-equipements/">pièces et équipements</a>.</p>
+
+  <h2 id="transformer">Transformer le bassin</h2>
+  <ul>
+    <li>Réduire la profondeur pour une piscine plus facile à chauffer et plus sûre avec des enfants.</li>
+    <li>Ajouter un escalier droit, une banquette ou une plage immergée.</li>
+    <li>Installer un volet roulant immergé, une couverture ou un abri.</li>
+    <li>Ajouter un éclairage LED dans les niches existantes.</li>
+  </ul>
+
+  <h2 id="calendrier">Le bon moment</h2>
+  <p>D’octobre à mars. Le bassin est vidé hors saison et prêt pour la remise en route d’avril. Les plannings de printemps se remplissent dès janvier&#8239;: une visite en automne laisse le temps de choisir les matériaux.</p>
+
+  <Fragment slot="after">
+    <section class="section" style="padding-top:0" aria-label="Exemples">
+      <div class="wrap rg">
+        <div>
+          <Photo name="maison-blanche-piscine" alt="Maison blanche à toit plat, piscine rectangulaire et plage claire" ratio="4 / 3" sizes="(max-width: 900px) 100vw, 56vw" />
+        </div>
+        <div>
+          <Photo name="echelle-bassin" alt="Échelle en inox sur un bassin bleu, margelle jaune" ratio="1 / 1" sizes="(max-width: 900px) 70vw, 30vw" />
+          <p class="data cap"><span>Pièces à sceller, échelles, margelles</span></p>
+        </div>
+      </div>
+    </section>
+  </Fragment>
+</ServicePage>
+<style>
+  .rg { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: end; }
+  .rg > div:first-child { grid-column: 1 / span 7; }
+  .rg > div:last-child { grid-column: 9 / span 4; }
+  @media (max-width: 900px) { .rg > div:first-child { grid-column: 1 / -1; } .rg > div:last-child { grid-column: 1 / span 9; } }
+</style>

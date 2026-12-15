@@ -1,0 +1,18 @@
+---
+import { site } from '../data/site';
+import Arrow from './Arrow.astro';
+interface Props { title?: string; text?: string }
+const { title = 'Parlons de votre bassin.', text = 'Un appel suffit pour savoir si nous pouvons passer cette semaine. Devis gratuit, envoyé sous 48 heures ouvrées.' } = Astro.props;
+---
+<section class="cta-band on-deep" aria-labelledby="cta-title">
+  <div class="wrap cta-band__grid">
+    <div>
+      <h2 id="cta-title" class="h2" data-lines><span class="line-mask"><span>{title}</span></span></h2>
+    </div>
+    <div>
+      <p class="lead">{text}</p>
+      <a class="btn btn--light" href="/contact/">Demander un devis <span class="btn__chip"><Arrow /></span></a>
+      <a class="btn btn--ghost" href={`tel:${site.phoneIntl}`}>Appeler le {site.phone} <span class="btn__chip"><Arrow dir="e" /></span></a>
+    </div>
+  </div>
+</section>

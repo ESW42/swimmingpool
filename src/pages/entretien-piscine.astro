@@ -1,0 +1,96 @@
+---
+import ServicePage from '../layouts/ServicePage.astro';
+import Season from '../components/Season.astro';
+import Photo from '../components/Photo.astro';
+
+const faq = [
+  { q: 'Combien coûte un contrat d’entretien de piscine ?', a: 'Le prix dépend du volume d’eau, du traitement (chlore, sel, brome), de l’équipement et de la distance. Pour un bassin courant de 8 × 4 m à Saint-Rémy, nous faisons un devis après une première visite gratuite. Les produits de traitement sont facturés à part, au prix coûtant affiché sur le compte rendu.' },
+  { q: 'Faut-il être présent pendant le passage ?', a: 'Non. Il suffit que nous ayons accès au jardin et au local technique. Vous recevez le compte rendu par e-mail ou SMS une fois le passage terminé.' },
+  { q: 'Que se passe-t-il si l’eau tourne entre deux passages ?', a: 'Appelez-nous : les clients sous contrat passent en priorité, généralement le lendemain. Le déplacement est inclus dans le contrat Saison et le contrat Toute l’année.' },
+  { q: 'Hivernage actif ou passif ?', a: 'Dans les Alpilles, nous conseillons l’hivernage actif presque toujours : l’hiver est doux, la filtration tourne quelques heures par jour et l’eau ne croupit pas. La remise en route d’avril prend alors une demi-journée au lieu de plusieurs jours.' },
+];
+---
+<ServicePage
+  title="Entretien de piscine à Saint-Rémy-de-Provence | Aigo"
+  description="Un passage par semaine de mai à septembre, remise en route, hivernage et compte rendu après chaque visite. Entretien de piscine dans les Alpilles."
+  crumb="Entretien de piscine"
+  h1={['L’entretien,', 'chaque semaine.']}
+  kw="Entretien de piscine à Saint-Rémy-de-Provence et dans les Alpilles"
+  lead="Un technicien attitré passe le même jour chaque semaine, analyse l’eau, nettoie le bassin et vous envoie un compte rendu. Vous n’avez plus qu’à vous baigner."
+  photo="bassin-mur-pierre-cypres"
+  photoAlt="Piscine bordée d’un mur en pierre sèche, de cyprès et d’oliviers, eau turquoise"
+  photoPosition="50% 55%"
+  toc={[
+    { id: 'passage', label: 'Ce que comprend un passage' },
+    { id: 'climat', label: 'Régler l’entretien sur le climat' },
+    { id: 'remise-en-route', label: 'La remise en route' },
+    { id: 'hivernage', label: 'L’hivernage' },
+    { id: 'compte-rendu', label: 'Le compte rendu' },
+    { id: 'tarifs', label: 'Comment nous chiffrons' },
+  ]}
+  facts={[
+    { dt: 'Durée d’un passage', dd: '45 min', small: 'à 1 h 15 selon le bassin' },
+    { dt: 'Fréquence', dd: '1 / semaine', small: 'de mai à septembre' },
+    { dt: 'pH visé', dd: '7,0 – 7,4', small: 'là où le chlore travaille le mieux' },
+    { dt: 'Engagement', dd: '1 saison', small: 'reconduite si vous le souhaitez' },
+  ]}
+  faq={faq}
+  service={{ name: 'Entretien de piscine', type: 'Pool maintenance', description: 'Contrat d’entretien hebdomadaire de piscine, remise en route et hivernage dans les Alpilles.' }}
+>
+  <h2 id="passage">Ce que comprend un passage</h2>
+  <p>Le même technicien vient chaque semaine, au même créneau. Il connaît votre bassin, ses points faibles et la façon dont l’eau réagit après un orage. À chaque visite&#8239;:</p>
+  <ul>
+    <li><strong>Analyse de l’eau</strong> : pH, chlore libre ou taux de sel, et chaque mois le TAC et la dureté.</li>
+    <li><strong>Dosage</strong> des produits, en quantités notées sur le compte rendu.</li>
+    <li><strong>Nettoyage</strong> : ligne d’eau, parois, fond à l’aspirateur ou au robot, paniers de skimmer et de pompe.</li>
+    <li><strong>Filtration</strong> : lecture du manomètre, contre-lavage et rinçage si besoin, réglage de l’horloge.</li>
+    <li><strong>Contrôle du local technique</strong> : fuites, bruits, électrolyseur, pompe à chaleur, sondes.</li>
+  </ul>
+
+  <h2 id="climat">Régler l’entretien sur le climat</h2>
+  <p>Une piscine des Alpilles n’a pas la même vie qu’un bassin à Lille. Trois choses pèsent plus qu’ailleurs.</p>
+  <h3>La chaleur</h3>
+  <p>Au-dessus de 28 °C, les algues se développent vite et le chlore s’épuise en deux ou trois jours. En juillet et en août, nous allongeons la filtration (en gros la moitié de la température de l’eau, en heures par jour) et nous pouvons ajouter un contrôle en milieu de semaine.</p>
+  <h3>Le mistral</h3>
+  <p>Il remplit les skimmers d’aiguilles de pin, de feuilles de platane et de poussière, et il accélère l’évaporation. Après un épisode de plusieurs jours, il faut souvent remettre de l’eau et vider les paniers avant que la pompe ne prenne l’air.</p>
+  <h3>Le calcaire</h3>
+  <p>L’eau de remplissage du secteur est souvent dure. Si le pH monte, le calcaire se dépose sur la ligne d’eau, dans le filtre et sur la cellule de l’électrolyseur. Nous surveillons la dureté et ajoutons un séquestrant quand c’est utile.</p>
+
+  <h2 id="remise-en-route">La remise en route</h2>
+  <p>Nous la faisons en avril, dès que l’eau dépasse 12 à 15 °C. Avec un électrolyseur au sel, mieux vaut attendre 15 °C&#8239;: en dessous, la cellule produit peu et s’use.</p>
+  <ol>
+    <li>Retrait et nettoyage de la bâche d’hiver, rangement à plat.</li>
+    <li>Remise à niveau de l’eau, retrait des flotteurs et des bouchons d’hivernage.</li>
+    <li>Remise en service de la pompe, du filtre, de l’électrolyseur et de la pompe à chaleur.</li>
+    <li>Nettoyage complet du bassin et analyse de l’eau.</li>
+    <li>Équilibrage du pH, puis traitement choc et filtration continue pendant 24 à 48 heures.</li>
+  </ol>
+  <p>Nous détaillons chaque étape dans <a href="/conseils/remise-en-route-piscine/">notre guide de remise en route</a>.</p>
+
+  <h2 id="hivernage">L’hivernage</h2>
+  <p>En novembre, quand l’eau descend sous 12 °C. Nous pratiquons surtout l’hivernage actif&#8239;: la filtration tourne quelques heures par jour, plus longtemps quand il gèle grâce à un hors-gel, et l’eau reste saine jusqu’au printemps. Les canalisations sont protégées, le niveau ajusté sous les skimmers si votre bassin le demande, et la bâche posée.</p>
+  <p>Les clients en formule Toute l’année reçoivent une visite par mois en hiver, et une après chaque coup de mistral fort.</p>
+
+  <h2 id="compte-rendu">Le compte rendu</h2>
+  <p>Après chaque passage, vous recevez un message court&#8239;: les valeurs mesurées, les produits ajoutés et leur quantité, ce qui a été nettoyé et ce qu’il faudra surveiller. Si une pièce montre des signes de fatigue, une photo l’accompagne avec une estimation de prix. Rien n’est remplacé sans votre accord.</p>
+
+  <h2 id="tarifs">Comment nous chiffrons</h2>
+  <p>Le prix d’un contrat dépend de quatre choses&#8239;: le volume d’eau, le traitement, l’équipement à surveiller (robot, pompe à chaleur, volet) et la distance depuis l’atelier. La première visite est gratuite&#8239;: nous mesurons le bassin, regardons le local technique et vous envoyons un devis sous 48 heures ouvrées.</p>
+
+  <Fragment slot="after">
+    <section class="section" style="padding-top:0" aria-labelledby="t-season">
+      <div class="wrap">
+        <h2 id="t-season" class="h2" style="margin-bottom:3rem" data-lines><span class="line-mask"><span>L’année d’un bassin</span></span><span class="line-mask"><span>sous contrat.</span></span></h2>
+        <Season />
+      </div>
+    </section>
+    <section class="section" style="padding-top:0" aria-label="Photo">
+      <div class="wrap" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gutter)">
+        <div style="grid-column:2 / span 10">
+          <Photo name="nageur-vue-dessus" alt="Nageur vu du dessus dans une eau claire, reflets du soleil au fond du bassin" ratio="16 / 9" sizes="(max-width: 900px) 100vw, 80vw" />
+          <p class="data cap"><span>Une eau équilibrée se voit au fond du bassin.</span><span>pH 7,2</span></p>
+        </div>
+      </div>
+    </section>
+  </Fragment>
+</ServicePage>

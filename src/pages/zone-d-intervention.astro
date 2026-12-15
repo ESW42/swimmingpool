@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import ZoneMap from '../components/ZoneMap.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { communes, site } from '../data/site';
+
+const groups = [
+  { t: 'Alpilles', note: 'Le cœur de notre tournée, au pied de la chaîne.', names: ['Saint-Rémy-de-Provence', 'Les Baux-de-Provence', 'Eygalières', 'Maussane-les-Alpilles', 'Paradou', 'Mouriès', 'Fontvieille', 'Aureille'] },
+  { t: 'Montagnette et Rhône', note: 'À l’ouest, vers Tarascon.', names: ['Saint-Étienne-du-Grès', 'Tarascon', 'Graveson', 'Maillane'] },
+  { t: 'Val de Durance', note: 'Au nord et à l’est, jusqu’à Orgon.', names: ['Eyragues', 'Châteaurenard', 'Noves', 'Saint-Andiol', 'Cabannes', 'Mollégès', 'Plan-d’Orgon', 'Orgon'] },
+];
+const byName = new Map(communes.map((c) => [c.name, c]));
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${site.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Zone d’intervention', item: `${site.url}/zone-d-intervention/` },
+  ],
+}];
+---
+<Base
+  title="Pisciniste dans les Alpilles : nos 20 communes | Aigo"
+  description="Entretien et dépannage de piscine à Saint-Rémy, Eygalières, Maussane, Les Baux, Mouriès, Châteaurenard, Tarascon et 13 autres communes des Alpilles."
+  schema={schema}
+>
+  <header class="page-head wrap">
+    <Crumbs items={[{ label: 'Zone d’intervention' }]} />
+    <div class="page-head__grid">
+      <h1 class="page-head__title" data-intro>
+        <span class="display" style="display:block;font-size:clamp(3rem,1.4rem + 4.8vw,6.8rem)"><span class="line-mask"><span>Vingt communes,</span></span><span class="line-mask"><span>un seul atelier.</span></span></span>
+        <span style="display:block;margin-top:1.4rem;font-weight:500;font-size:var(--t-lead)" data-intro-after>Pisciniste dans les Alpilles, la Montagnette et le val de Durance</span>
+      </h1>
+      <div class="page-head__aside" data-intro-after>
+        <p class="lead">Nos techniciens partent chaque matin de Saint-Rémy-de-Provence. Les tournées sont organisées par secteur pour rester à moins de vingt-cinq minutes de chaque bassin.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="on-ink zp" aria-label="Carte">
+    <div class="wrap"><ZoneMap /></div>
+  </section>
+
+  <section class="section">
+    <div class="wrap zg">
+      {groups.map((g) => (
+        <section class="zg__col" aria-labelledby={`g-${g.t}`}>
+          <h2 id={`g-${g.t}`} class="h3">{g.t}</h2>
+          <p class="muted">{g.note}</p>
+          <ul>
+            {g.names.map((n) => {
+              const c = byName.get(n);
+              return <li><span>{n}</span><span class="data muted num">{c?.km === 0 ? 'atelier' : `${c?.km} km`}</span></li>;
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <div class="split__side"><h2 class="h2" data-lines><span class="line-mask"><span>Hors de</span></span><span class="line-mask"><span>la zone&#8239;?</span></span></h2></div>
+      <div class="split__main prose">
+        <p>Pour une construction ou une rénovation, nous nous déplaçons plus loin : Arles, Cavaillon, Avignon sud, Salon-de-Provence. L’entretien hebdomadaire reste limité à vingt kilomètres environ, pour tenir les délais de dépannage.</p>
+        <p>Votre commune n’est pas dans la liste mais elle est proche&#8239;? <a href="/contact/">Écrivez-nous</a>, nous vous répondons honnêtement si nous pouvons passer chaque semaine.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+<style>
+  .zp { padding-block: clamp(2rem, 4vw, 4rem); }
+  .zg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem var(--gutter); }
+  .zg__col .h3 { margin-bottom: 0.6rem; }
+  .zg__col > p { margin-bottom: 1.6rem; }
+  .zg__col ul { list-style: none; border-top: 1px solid var(--line); }
+  .zg__col li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+  @media (max-width: 900px) { .zg { grid-template-columns: 1fr; } }
+</style>

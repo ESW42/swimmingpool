@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { site } from '../data/site';
+---
+<Base title="Mentions légales | Aigo, piscinistes" description="Mentions légales, hébergement, données personnelles et crédits du site Aigo, piscinistes à Saint-Rémy-de-Provence." noindex>
+  <header class="page-head wrap">
+    <Crumbs items={[{ label: 'Mentions légales' }]} />
+    <h1 class="display" style="font-size:clamp(2.8rem,1.4rem + 4vw,5.6rem)">Mentions légales</h1>
+  </header>
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <div class="split__side"></div>
+      <div class="split__main prose">
+        <h2>Éditeur</h2>
+        <p>{site.legalName}, {site.postalCode} {site.city}.<br />Forme juridique, capital, RCS et SIRET : <em>à compléter</em>.<br />Téléphone : {site.phone} · E-mail : <a href={`mailto:${site.email}`}>{site.email}</a><br />Directeur de la publication : <em>à compléter</em>.</p>
+        <h2>Hébergement</h2>
+        <p><em>Nom, adresse et téléphone de l’hébergeur à compléter.</em></p>
+        <h2>Données personnelles</h2>
+        <p>Les informations envoyées par le formulaire de contact servent uniquement à répondre à votre demande et à établir un devis. Elles sont conservées trois ans au plus après le dernier contact, puis supprimées. Vous pouvez demander à les consulter, les corriger ou les supprimer en écrivant à <a href={`mailto:${site.email}`}>{site.email}</a>. Vous pouvez aussi adresser une réclamation à la CNIL.</p>
+        <p>Ce site ne dépose aucun cookie de mesure d’audience ni de publicité.</p>
+        <h2>Crédits</h2>
+        <p>Photographies : banques d’images Unsplash et Pexels, utilisées selon leurs licences. Caractères : Sprat et Apfel Grotezk (Collletttivo), Compagnon (Velvetyne), sous licence SIL Open Font License.</p>
+      </div>
+    </div>
+  </section>
+</Base>

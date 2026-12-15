@@ -1,0 +1,78 @@
+---
+import ServicePage from '../layouts/ServicePage.astro';
+import Circuit from '../components/Circuit.astro';
+
+const faq = [
+  { q: 'Vendez-vous des pièces au comptoir ?', a: 'Oui, sur rendez-vous à l’atelier de Saint-Rémy-de-Provence. Apportez l’ancienne pièce ou une photo de sa plaque : nous trouvons la référence compatible.' },
+  { q: 'Posez-vous des équipements achetés ailleurs ?', a: 'Oui, si la pièce convient à votre installation. Dans ce cas, la garantie de la pièce reste celle du vendeur ; nous garantissons la pose.' },
+  { q: 'Une pompe à vitesse variable vaut-elle le coût ?', a: 'Sur une filtration qui tourne 10 à 14 heures par jour en été, oui dans la plupart des cas : elle tourne lentement la majeure partie du temps et consomme nettement moins. Nous faisons le calcul avec votre volume et vos horaires avant de vous la conseiller.' },
+];
+const families = [
+  { t: 'Filtration', items: ['Pompes simple et vitesse variable', 'Filtres à sable, à verre, à cartouche', 'Vannes 6 voies, manomètres', 'Préfiltres, joints, couvercles'] },
+  { t: 'Traitement de l’eau', items: ['Électrolyseurs au sel et cellules', 'Régulateurs de pH et de chlore', 'Pompes doseuses', 'Analyse de l’eau à l’atelier'] },
+  { t: 'Chauffage', items: ['Pompes à chaleur', 'Échangeurs', 'By-pass et raccordements', 'Couvertures à bulles'] },
+  { t: 'Nettoyage', items: ['Robots électriques', 'Balais, épuisettes, perches', 'Paniers de skimmer', 'Brosses de ligne d’eau'] },
+  { t: 'Bassin', items: ['Projecteurs LED', 'Buses, bondes, prises balai', 'Échelles et mains courantes', 'Kits de réparation liner'] },
+  { t: 'Sécurité et couverture', items: ['Volets roulants', 'Bâches d’hiver et à barres', 'Alarmes normalisées', 'Barrières'] },
+];
+---
+<ServicePage
+  title="Pièces et équipements de piscine dans les Alpilles | Aigo"
+  description="Pompes, filtres, électrolyseurs au sel, pompes à chaleur, robots : pièces de piscine fournies et posées par notre atelier de Saint-Rémy-de-Provence."
+  crumb="Pièces et équipements"
+  h1={['Les pièces,', 'fournies et posées.']}
+  kw="Pièces et équipements de piscine à Saint-Rémy-de-Provence"
+  lead="Les pièces d’usure courantes sont dans le camion, le reste arrive à l’atelier en quelques jours. Nous posons, réglons et garantissons."
+  photo="bassin-couloir-vue-aerienne"
+  photoAlt="Couloir de nage vu du ciel, terrasse en bois et transats"
+  photoPosition="50% 60%"
+  toc={[
+    { id: 'circuit', label: 'Le circuit, pièce par pièce' },
+    { id: 'familles', label: 'Ce que nous fournissons' },
+    { id: 'choisir', label: 'Choisir un équipement' },
+  ]}
+  faq={faq}
+  service={{ name: 'Pièces et équipements de piscine', type: 'Pool equipment installation', description: 'Fourniture et pose de pompes, filtres, électrolyseurs, pompes à chaleur, robots et couvertures de piscine.' }}
+>
+  <h2 id="circuit">Le circuit, pièce par pièce</h2>
+  <p>L’eau part par le skimmer et la bonde de fond, traverse la pompe, le filtre et le traitement, se réchauffe si besoin, puis revient par les buses. Le schéma ci-dessous montre chaque pièce, ce qui l’use et ce que nous avons en stock.</p>
+
+  <h2 id="familles">Ce que nous fournissons</h2>
+  <p>Nous travaillons avec les marques que l’on trouve dans la plupart des locaux techniques de la région, ce qui permet de remplacer une pièce sans changer toute l’installation.</p>
+
+  <h2 id="choisir">Choisir un équipement</h2>
+  <h3>Pompe</h3>
+  <p>Elle doit être dimensionnée pour le filtre et les canalisations, pas pour le plus gros débit possible. Une pompe trop forte use le filtre et fait du bruit. La vitesse variable permet de tourner lentement la nuit et plus vite pendant le nettoyage.</p>
+  <h3>Filtre</h3>
+  <p>Le sable reste la solution la plus courante. Le verre filtrant retient des particules plus fines et se colmate moins avec le calcaire. La cartouche convient aux petits bassins et aux locaux sans évacuation.</p>
+  <h3>Électrolyseur au sel</h3>
+  <p>Il produit le chlore sur place, ce qui évite de stocker des galets. Il demande une régulation du pH, sans quoi le pH monte et la cellule s’entartre vite avec l’eau dure du secteur.</p>
+  <h3>Pompe à chaleur</h3>
+  <p>Elle allonge la saison de plusieurs semaines au printemps et à l’automne. Sans couverture la nuit, une bonne partie de la chaleur gagnée part dans l’air&#8239;: nous dimensionnons l’une avec l’autre.</p>
+
+  <Fragment slot="after">
+    <section class="section" style="padding-top:0" aria-label="Schéma du circuit"><div class="wrap"><Circuit /></div></section>
+    <section class="section on-ink" aria-labelledby="t-fam">
+      <div class="wrap">
+        <h2 id="t-fam" class="h2" style="margin-bottom:3.5rem" data-lines><span class="line-mask"><span>À l’atelier</span></span><span class="line-mask"><span>et dans le camion.</span></span></h2>
+        <div class="fam" data-stagger>
+          {families.map((f, i) => (
+            <div class="fam__c">
+              <p class="kicker-num">{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="h3">{f.t}</h3>
+              <ul>{f.items.map((it) => <li>{it}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </Fragment>
+</ServicePage>
+<style>
+  .fam { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gutter); border-top: 1px solid rgb(233 241 239 / 0.2); }
+  .fam__c { padding: 1.8rem 0 2.4rem; border-bottom: 1px solid rgb(233 241 239 / 0.2); }
+  .fam__c .h3 { margin: 0.6rem 0 1.1rem; }
+  .fam__c ul { list-style: none; display: grid; gap: 0.4rem; color: rgb(233 241 239 / 0.8); }
+  @media (max-width: 900px) { .fam { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .fam { grid-template-columns: 1fr; } }
+</style>

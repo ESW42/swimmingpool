@@ -1,0 +1,61 @@
+---
+// Carte schématique : les communes à leur vraie position (projection locale),
+// les cercles de 10 et 20 km autour de l'atelier, et la ligne de crête des Alpilles.
+import { communes, site } from '../data/site';
+const W = 1000, H = 640;
+const lng0 = 4.62, lng1 = 5.08, lat0 = 43.655, lat1 = 43.905;
+const kx = W / (lng1 - lng0), ky = H / (lat1 - lat0);
+// à 43,8° de latitude, 1° de longitude ≈ 80,3 km et 1° de latitude ≈ 111,1 km
+const sx = kx / 80.3, sy = ky / 111.1;
+const px = (lng: number) => (lng - lng0) * kx;
+const py = (lat: number) => (lat1 - lat) * ky;
+const cx = px(site.geo.lng), cy = py(site.geo.lat);
+const ridge = [[4.665, 43.718], [4.72, 43.735], [4.77, 43.742], [4.80, 43.752], [4.835, 43.765], [4.87, 43.766], [4.91, 43.757], [4.95, 43.742], [4.99, 43.738], [5.03, 43.745]];
+const ridgeD = ridge.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(y).toFixed(1)}`).join(' ');
+const labelRight = new Set(['Saint-Rémy-de-Provence', 'Eygalières', 'Mollégès', 'Cabannes', 'Noves', 'Orgon', 'Plan-d’Orgon', 'Saint-Andiol', 'Aureille', 'Mouriès', 'Eyragues', 'Châteaurenard', 'Maussane-les-Alpilles']);
+// Décalages verticaux pour éviter les chevauchements
+const dy: Record<string, number> = { 'Les Baux-de-Provence': -16, 'Paradou': 10, 'Maussane-les-Alpilles': -2 };
+---
+<figure class="zmap">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="zmap-t zmap-d">
+    <title id="zmap-t">Communes desservies autour de Saint-Rémy-de-Provence</title>
+    <desc id="zmap-d">Carte schématique : {communes.length} communes dans un rayon d’environ 20 kilomètres autour de l’atelier, de Tarascon à Orgon et de Châteaurenard à Mouriès.</desc>
+    <ellipse cx={cx} cy={cy} rx={20 * sx} ry={20 * sy} class="zmap__r" />
+    <ellipse cx={cx} cy={cy} rx={10 * sx} ry={10 * sy} class="zmap__r" />
+    <path d={ridgeD} class="zmap__ridge" />
+    <text x={px(4.93)} y={py(43.733)} class="zmap__ridge-lbl">CHAÎNE DES ALPILLES</text>
+    <text x={cx} y={cy + 10 * sy - 8} text-anchor="middle" class="zmap__km">10 km</text>
+    <text x={cx - 20 * sx * 0.707 + 10} y={cy + 20 * sy * 0.707 - 6} class="zmap__km">20 km</text>
+    {communes.map((c) => {
+      const x = px(c.lng), y = py(c.lat);
+      const home = c.km === 0;
+      const right = labelRight.has(c.name);
+      return (
+        <g class:list={['zmap__c', { 'is-home': home }]}>
+          {home && <circle cx={x} cy={y} r="14" class="zmap__halo" />}
+          <circle cx={x} cy={y} r={home ? 6 : 3.5} />
+          {home
+            ? <text x={x} y={y - 24} text-anchor="middle">{c.name}</text>
+            : <text x={right ? x + 10 : x - 10} y={y + 4 + (dy[c.name] ?? 0)} text-anchor={right ? 'start' : 'end'}>{c.name}</text>}
+        </g>
+      );
+    })}
+  </svg>
+</figure>
+<style>
+  .zmap { margin: 0; }
+  .zmap svg { width: 100%; height: auto; }
+  .zmap__r { fill: none; stroke: rgb(233 241 239 / 0.28); stroke-dasharray: 3 6; }
+  .zmap__ridge { fill: none; stroke: rgb(233 241 239 / 0.55); stroke-width: 1.5; stroke-linecap: round; }
+  .zmap__ridge-lbl, .zmap__km { font-family: var(--f-data); font-size: 12px; fill: rgb(233 241 239 / 0.6); letter-spacing: 0.08em; }
+  .zmap__c circle { fill: var(--foam); }
+  .zmap__c text { font-family: var(--f-body); font-size: 14.5px; fill: rgb(233 241 239 / 0.88); }
+  .zmap__c.is-home text { font-family: var(--f-display); font-size: 24px; fill: #fff; }
+  .zmap__halo { fill: none !important; stroke: var(--foam); stroke-width: 1; opacity: 0.6; }
+  @media (max-width: 700px) {
+    .zmap__c:not(.is-home) text, .zmap__ridge-lbl, .zmap__km { display: none; }
+    .zmap__c circle { r: 6px; }
+    .zmap__c.is-home circle:not(.zmap__halo) { r: 9px; }
+    .zmap__c.is-home text { font-size: 44px; }
+  }
+</style>

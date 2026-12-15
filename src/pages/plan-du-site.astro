@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { articles } from '../data/articles';
+const links = [
+  ['/', 'Accueil'], ['/entretien-piscine/', 'Entretien de piscine'], ['/depannage-piscine/', 'Dépannage de piscine'],
+  ['/construction-piscine/', 'Construction de piscine'], ['/renovation-piscine/', 'Rénovation de piscine'],
+  ['/pieces-et-equipements/', 'Pièces et équipements'], ['/zone-d-intervention/', 'Zone d’intervention'],
+  ['/conseils/', 'Conseils'], ...articles.map((a) => [`/conseils/${a.slug}/`, a.title]),
+  ['/contact/', 'Contact et devis'], ['/mentions-legales/', 'Mentions légales'],
+];
+---
+<Base title="Plan du site | Aigo, piscinistes" description="Toutes les pages du site Aigo : entretien, dépannage, construction, rénovation, pièces de piscine et conseils, à Saint-Rémy-de-Provence et dans les Alpilles.">
+  <header class="page-head wrap">
+    <Crumbs items={[{ label: 'Plan du site' }]} />
+    <h1 class="display" style="font-size:clamp(2.8rem,1.4rem + 4vw,5.6rem)">Plan du site</h1>
+  </header>
+  <section class="section" style="padding-top:0">
+    <div class="wrap split"><div class="split__side"></div>
+      <ul class="split__main prose">{links.map(([h, l]) => <li><a href={h}>{l}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>

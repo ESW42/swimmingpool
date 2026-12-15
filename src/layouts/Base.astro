@@ -1,0 +1,193 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import Arrow from '../components/Arrow.astro';
+import { site, nav, communes } from '../data/site';
+import { logoLetters, logoRing, logoWater } from '../data/logo';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  type?: 'website' | 'article';
+}
+const { title, description, image = '/og/aigo-piscinistes-alpilles.jpg', schema = [], noindex = false, type = 'website' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const path = Astro.url.pathname;
+const ogImage = new URL(image, site.url).href;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
+  '@id': `${site.url}/#entreprise`,
+  name: `${site.name}, piscinistes dans les Alpilles`,
+  alternateName: site.legalName,
+  url: `${site.url}/`,
+  logo: `${site.url}/icon-512.png`,
+  image: ogImage,
+  telephone: site.phoneIntl,
+  email: site.email,
+  priceRange: '€€',
+  address: {
+    '@type': 'PostalAddress',
+    ...(site.street ? { streetAddress: site.street } : {}),
+    postalCode: site.postalCode,
+    addressLocality: site.city,
+    addressRegion: site.region,
+    addressCountry: 'FR',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  areaServed: communes.map((c) => ({ '@type': 'City', name: c.name })),
+  openingHoursSpecification: site.openingSchema.map((o) => ({ '@type': 'OpeningHoursSpecification', ...o })),
+  knowsAbout: ['Entretien de piscine', 'Dépannage de piscine', 'Construction de piscine', 'Rénovation de piscine', 'Hivernage', 'Électrolyseur au sel', 'Pompe à chaleur de piscine'],
+};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${site.url}/#site`, url: `${site.url}/`, name: site.legalName, inLanguage: 'fr-FR', publisher: { '@id': `${site.url}/#entreprise` } };
+const graph = [business, website, ...schema];
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex, follow" />}
+  <meta name="theme-color" content="#e6e3dc" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="preload" href="/fonts/sprat-cond-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/apfel-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/apfel-mittel.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/compagnon-roman.woff2" as="font" type="font/woff2" crossorigin />
+
+  <meta property="og:type" content={type} />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content={site.legalName} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="geo.region" content="FR-13" />
+  <meta name="geo.placename" content={site.city} />
+  <meta name="geo.position" content={`${site.geo.lat};${site.geo.lng}`} />
+  <meta name="ICBM" content={`${site.geo.lat}, ${site.geo.lng}`} />
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="nav">
+    <div class="nav__island">
+      <a class="nav__brand" href="/" aria-label="Aigo, accueil">
+        <Logo />
+      </a>
+      <nav aria-label="Navigation principale">
+        <ul class="nav__links">
+          {nav.map((l) => <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="nav__actions">
+        <a class="nav__tel num" href={`tel:${site.phoneIntl}`}>{site.phone}</a>
+        <a class="btn btn--quote" href="/contact/">Devis <span class="btn__chip"><Arrow /></span></a>
+        <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" inert>
+    <nav aria-label="Menu">
+      <ol>
+        {nav.map((l, i) => <li><a href={l.href}>{l.label}<small>{String(i + 1).padStart(2, '0')}</small></a></li>)}
+        <li><a href="/zone-d-intervention/">Zone<small>07</small></a></li>
+      </ol>
+    </nav>
+    <div class="menu__foot">
+      <a class="btn" href="/contact/">Demander un devis <span class="btn__chip"><Arrow /></span></a>
+      <a class="btn btn--ghost" href={`tel:${site.phoneIntl}`}>{site.phone} <span class="btn__chip"><Arrow dir="e" /></span></a>
+    </div>
+  </div>
+
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="footer on-ink">
+    <div class="wrap">
+      <div class="footer__grid">
+        <div class="footer__cta">
+          <h2 class="h2">Une question sur votre piscine&#8239;?</h2>
+          <p class="lead">Nous répondons du lundi au vendredi, de 8 h à 18 h. Le samedi matin aussi en juin, juillet et août.</p>
+          <p style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem">
+            <a class="btn btn--light" href="/contact/">Écrire à l’atelier <span class="btn__chip"><Arrow /></span></a>
+            <a class="btn btn--ghost num" href={`tel:${site.phoneIntl}`}>{site.phone} <span class="btn__chip"><Arrow dir="e" /></span></a>
+          </p>
+        </div>
+        <div class="footer__cols">
+          <div>
+            <h3>Métiers</h3>
+            <ul>
+              <li><a href="/entretien-piscine/">Entretien de piscine</a></li>
+              <li><a href="/depannage-piscine/">Dépannage</a></li>
+              <li><a href="/construction-piscine/">Construction</a></li>
+              <li><a href="/renovation-piscine/">Rénovation</a></li>
+              <li><a href="/pieces-et-equipements/">Pièces et équipements</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Aigo</h3>
+            <ul>
+              <li><a href="/zone-d-intervention/">Zone d’intervention</a></li>
+              <li><a href="/conseils/">Conseils</a></li>
+              <li><a href="/contact/">Contact et devis</a></li>
+              <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            </ul>
+          </div>
+          <div class="data" style="grid-column:1/-1;color:rgb(233 241 239 / .7)">
+            <p style="margin:0">Atelier à {site.city} ({site.postalCode}). Interventions dans un rayon de 20 km : Alpilles, Montagnette, val de Durance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="footer__legal data">
+        <span>© {year} {site.legalName}. Saint-Rémy-de-Provence.</span>
+        <span><a href="/mentions-legales/">Mentions légales</a> · <a href="/plan-du-site/">Plan du site</a></span>
+      </div>
+    </div>
+    <div class="footer__mark" aria-hidden="true">
+      <div class="wrap">
+        <svg class="footer__word" viewBox="40 -745 1850 960" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <clipPath id="clip-word"><path d={logoLetters} /></clipPath>
+          </defs>
+          <path fill="currentColor" d={logoLetters} />
+          <g clip-path="url(#clip-word)" class="footer__light">
+            <image href="/textures/caustics.webp" x="0" y="-1000" width="2600" height="1400" preserveAspectRatio="xMidYMid slice" data-caustic />
+          </g>
+          <path fill-rule="evenodd" fill="currentColor" d={logoRing} />
+          <path fill="currentColor" d={logoWater} />
+        </svg>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import '../scripts/app.js';
+  </script>
+  <style>
+    .footer__light image { mix-blend-mode: multiply; opacity: 0.55; }
+  </style>
+</body>
+</html>

@@ -1,0 +1,90 @@
+---
+import ServicePage from '../layouts/ServicePage.astro';
+import Photo from '../components/Photo.astro';
+
+const faq = [
+  { q: 'Combien de temps dure la construction d’une piscine ?', a: 'Comptez en général six à dix semaines de chantier pour un bassin maçonné, hors délais administratifs et hors aléas météo. Pour se baigner en juin, il vaut mieux signer avant la fin de l’hiver.' },
+  { q: 'Faut-il une autorisation pour construire une piscine ?', a: 'Une déclaration préalable de travaux en mairie pour un bassin de 10 à 100 m² non couvert, un permis de construire au-delà ou pour un abri haut. Les règles du PLU, et dans certains secteurs de Saint-Rémy et des Baux l’avis de l’architecte des Bâtiments de France, peuvent ajouter des contraintes. Nous préparons le dossier avec vous.' },
+  { q: 'Quelle sécurité est obligatoire ?', a: 'Toute piscine enterrée privée doit être équipée d’au moins un dispositif de sécurité normalisé : barrière, couverture, abri ou alarme. Nous vous aidons à choisir selon l’usage, la présence d’enfants et l’esthétique du jardin.' },
+  { q: 'Êtes-vous assurés en garantie décennale ?', a: 'Oui. L’attestation d’assurance décennale est jointe à chaque devis de construction, avec le nom de l’assureur et la zone couverte.' },
+];
+---
+<ServicePage
+  title="Construction de piscine à Saint-Rémy-de-Provence | Aigo"
+  description="Piscines maçonnées en béton armé dans les Alpilles : étude du terrain, plans, démarches en mairie, chantier et mise en eau. Première visite gratuite."
+  crumb="Construction de piscine"
+  h1={['Un bassin dessiné', 'pour la maison.']}
+  kw="Construction de piscine dans les Alpilles"
+  lead="Nous construisons des piscines maçonnées en béton armé, avec le même atelier qui les entretiendra ensuite. Le dessin part de la maison, du terrain, du soleil et de la façon dont vous vous baignez."
+  photo="villa-contemporaine-piscine"
+  photoAlt="Villa contemporaine aux lignes horizontales et piscine rectangulaire à fond sombre"
+  toc={[
+    { id: 'etapes', label: 'Les étapes d’un projet' },
+    { id: 'dessin', label: 'Dessiner le bassin' },
+    { id: 'technique', label: 'Ce que nous construisons' },
+    { id: 'demarches', label: 'Démarches et sécurité' },
+    { id: 'apres', label: 'Après la mise en eau' },
+  ]}
+  facts={[
+    { dt: 'Structure', dd: 'Béton armé', small: 'coffrages et ferraillage sur site' },
+    { dt: 'Chantier', dd: '6 – 10 sem.', small: 'selon le terrain et les finitions' },
+    { dt: 'Garantie', dd: 'Décennale', small: 'attestation jointe au devis' },
+    { dt: 'Première visite', dd: 'Gratuite', small: 'étude du terrain' },
+  ]}
+  faq={faq}
+  service={{ name: 'Construction de piscine', type: 'Pool construction', description: 'Construction de piscines maçonnées en béton armé sur mesure dans les Alpilles.' }}
+  cta={{ title: 'Un terrain, une idée de bassin\u202F?', text: 'Envoyez-nous l’adresse et quelques photos du jardin. Nous venons voir le terrain et vous proposons une première esquisse.' }}
+>
+  <h2 id="etapes">Les étapes d’un projet</h2>
+  <ol>
+    <li><strong>Visite du terrain</strong> : accès pour les engins, nature du sol, pente, exposition, arbres, réseaux existants, emplacement du local technique.</li>
+    <li><strong>Esquisse et devis</strong> : implantation, dimensions, profondeur, finitions, équipements. Un devis détaillé poste par poste.</li>
+    <li><strong>Démarches</strong> : déclaration préalable ou permis de construire, avec les plans et l’insertion paysagère.</li>
+    <li><strong>Terrassement et gros œuvre</strong> : fouille, radier, murs en béton armé, pièces à sceller, canalisations.</li>
+    <li><strong>Étanchéité et finitions</strong> : enduit, membrane armée ou carrelage, margelles, plage.</li>
+    <li><strong>Mise en eau</strong> : remplissage, mise en service, équilibrage de l’eau et prise en main avec vous.</li>
+  </ol>
+
+  <h2 id="dessin">Dessiner le bassin</h2>
+  <p>Dans les Alpilles, une piscine se voit depuis la terrasse toute l’année, même fermée. Nous faisons attention à ce que le bassin s’aligne sur la maison, que sa couleur s’accorde avec la pierre, et qu’il ne soit pas dans l’ombre d’un platane à 17 heures en septembre.</p>
+  <h3>Forme et dimensions</h3>
+  <p>Un couloir étroit pour nager, un bassin familial avec une plage immergée, un miroir d’eau à débordement face aux Alpilles. La forme dépend de l’usage avant le terrain.</p>
+  <h3>Couleur de l’eau</h3>
+  <p>Elle vient du revêtement. Un fond sable donne une eau turquoise claire, un gris anthracite une eau vert profond qui se fond dans un jardin de lavandes et d’oliviers. Nous montrons des échantillons sur place, au soleil.</p>
+
+  <h2 id="technique">Ce que nous construisons</h2>
+  <ul>
+    <li><strong>Bassins maçonnés</strong> en béton armé, coulé ou en blocs à bancher, de toutes formes.</li>
+    <li><strong>Revêtements</strong> : membrane armée 150/100e, carrelage et mosaïque, enduit minéral.</li>
+    <li><strong>Escaliers et plages immergées</strong> intégrés à la structure.</li>
+    <li><strong>Débordement</strong> à une face ou en miroir, avec bac tampon.</li>
+    <li><strong>Local technique</strong> enterré ou en abri, dimensionné pour l’entretien.</li>
+  </ul>
+
+  <h2 id="demarches">Démarches et sécurité</h2>
+  <p>Une piscine non couverte de 10 à 100 m² demande une déclaration préalable en mairie. Au-delà, ou avec un abri de plus de 1,80 m, c’est un permis de construire. Dans les secteurs protégés de Saint-Rémy-de-Provence et des Baux-de-Provence, l’avis de l’architecte des Bâtiments de France peut être nécessaire. Nous préparons les plans et le dossier.</p>
+  <p>La loi impose au moins un dispositif de sécurité normalisé pour toute piscine enterrée&#8239;: barrière, couverture, abri ou alarme. Nous le prévoyons dès le dessin pour qu’il ne gâche pas le bassin.</p>
+
+  <h2 id="apres">Après la mise en eau</h2>
+  <p>Nous vous montrons le local technique, les réglages et les gestes de base. Si vous le souhaitez, l’<a href="/entretien-piscine/">entretien</a> peut commencer dès la première semaine avec le technicien qui a suivi le chantier.</p>
+
+  <Fragment slot="after">
+    <section class="section" style="padding-top:0" aria-label="Exemples de bassins">
+      <div class="wrap cg">
+        <Photo name="bassin-couloir-vue-aerienne" alt="Couloir de nage étroit vu du ciel, bordé de lames de bois" ratio="2 / 3" sizes="(max-width: 900px) 100vw, 34vw" />
+        <div class="cg__b">
+          <Photo name="piscine-debordement-colline" alt="Piscine à débordement dominant une vallée, terrasse en bois et pot en terre cuite" ratio="3 / 2" sizes="(max-width: 900px) 100vw, 50vw" />
+          <p class="data cap"><span>Débordement sur une face</span><span>Bassin tampon enterré</span></p>
+          <Photo name="villa-piscine-pool-house" alt="Pool house vitré ouvert sur une piscine rectangulaire, plage en pierre claire" ratio="16 / 10" sizes="(max-width: 900px) 100vw, 50vw" />
+        </div>
+      </div>
+    </section>
+  </Fragment>
+</ServicePage>
+
+<style>
+  .cg { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }
+  .cg > :global(:first-child) { grid-column: 1 / span 5; }
+  .cg__b { grid-column: 7 / span 6; display: grid; gap: 2.5rem; margin-top: 6rem; }
+  @media (max-width: 900px) { .cg > :global(:first-child), .cg__b { grid-column: 1 / -1; margin-top: 0; } }
+</style>

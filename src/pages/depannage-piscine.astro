@@ -1,0 +1,67 @@
+---
+import ServicePage from '../layouts/ServicePage.astro';
+import Diagnostic from '../components/Diagnostic.astro';
+
+const faq = [
+  { q: 'Intervenez-vous le week-end ?', a: 'Le samedi matin en juin, juillet et août. Le reste de l’année, du lundi au vendredi. Pour une panne le vendredi soir, nous vous donnons au téléphone les gestes pour tenir jusqu’au lundi.' },
+  { q: 'Combien coûte un déplacement de dépannage ?', a: 'Le déplacement et le diagnostic sont facturés au forfait, annoncé au téléphone avant de venir. Ils sont inclus pour les clients en contrat Saison et Toute l’année. Les pièces et la main-d’œuvre font l’objet d’un devis sur place, que vous acceptez ou non.' },
+  { q: 'Réparez-vous les équipements de toutes les marques ?', a: 'Oui pour les pompes, filtres, électrolyseurs et pompes à chaleur des marques courantes. Pour une pièce rare, nous la commandons chez le fabricant et posons une solution provisoire si la filtration est à l’arrêt.' },
+  { q: 'Comment savoir si ma piscine fuit ?', a: 'Faites le test du seau décrit plus haut, filtration coupée, sur 24 heures. Si le bassin perd nettement plus que le seau, il y a une fuite. Nous la localisons en mettant les canalisations sous pression et en injectant du colorant près des pièces à sceller.' },
+];
+---
+<ServicePage
+  title="Dépannage de piscine sous 48 h à Saint-Rémy-de-Provence | Aigo"
+  description="Eau verte, fuite, pompe en panne, électrolyseur en alarme : diagnostic en ligne et intervention sous 48 h dans les Alpilles, depuis Saint-Rémy-de-Provence."
+  crumb="Dépannage de piscine"
+  h1={['Le dépannage,', 'sous 48 heures.']}
+  kw="Dépannage de piscine à Saint-Rémy-de-Provence et dans les Alpilles"
+  lead="Eau verte un matin d’août, pompe silencieuse, niveau qui baisse. Commencez par le diagnostic ci-dessous : il dit ce que vous pouvez faire tout de suite et quand nous appeler."
+  photo="lumiere-sous-eau"
+  photoAlt="Rayons de soleil sous la surface d’une eau bleue profonde"
+  photoPosition="50% 30%"
+  toc={[
+    { id: 'diagnostic', label: 'Diagnostic en ligne' },
+    { id: 'deroulement', label: 'Comment se passe un dépannage' },
+    { id: 'urgence', label: 'En attendant notre passage' },
+    { id: 'fuites', label: 'Recherche de fuite' },
+  ]}
+  facts={[
+    { dt: 'Délai en saison', dd: '48 h', small: 'souvent le lendemain' },
+    { dt: 'Clients sous contrat', dd: 'Priorité', small: 'déplacement inclus' },
+    { dt: 'Pièces courantes', dd: 'En stock', small: 'pompes, cellules, joints' },
+  ]}
+  faq={faq}
+  service={{ name: 'Dépannage de piscine', type: 'Pool repair', description: 'Dépannage de piscine sous 48 heures : eau verte, fuite, pompe, filtre, électrolyseur, liner.' }}
+  cta={{ title: 'Votre piscine attend.', text: 'Décrivez-nous le problème au téléphone, avec une photo si possible. Nous vous disons tout de suite si une visite est nécessaire.' }}
+>
+  <h2 id="deroulement">Comment se passe un dépannage</h2>
+  <ol>
+    <li><strong>Au téléphone</strong>, nous posons quelques questions et demandons une photo du bassin et du local technique. Parfois, cela suffit à régler le problème.</li>
+    <li><strong>Sur place</strong>, le technicien mesure l’eau, écoute la pompe, lit la pression du filtre et remonte à la cause de la panne.</li>
+    <li><strong>Le devis</strong> est fait sur place, avec les pièces disponibles dans le camion. Rien n’est remplacé sans votre accord.</li>
+    <li><strong>Le suivi</strong> : pour une eau verte, nous repassons à 48 heures pour vérifier que l’eau tient.</li>
+  </ol>
+
+  <h2 id="urgence">En attendant notre passage</h2>
+  <ul>
+    <li>Ne videz jamais une piscine à liner, même très verte : le liner peut se décoller ou se déchirer.</li>
+    <li>Coupez la filtration si la pompe fait un bruit anormal ou chauffe.</li>
+    <li>Interdisez la baignade si l’eau est trouble au point de ne plus voir le fond.</li>
+    <li>Ne mélangez jamais deux produits chimiques, et ne versez pas de chlore choc juste après un pH−.</li>
+  </ul>
+
+  <h2 id="fuites">Recherche de fuite</h2>
+  <p>Un bassin perd naturellement de l’eau par évaporation, jusqu’à près d’un centimètre par jour quand le mistral souffle sur une eau chaude. Au-delà, nous cherchons la fuite dans l’ordre&#8239;: pièces à sceller (skimmers, buses, projecteurs), canalisations mises sous pression une à une, puis le revêtement, au colorant. Une fois la fuite trouvée, nous chiffrons la réparation&#8239;: changement d’une pièce, reprise d’une canalisation ou <a href="/renovation-piscine/">rénovation du revêtement</a>.</p>
+
+  <Fragment slot="before">
+    <section class="section" id="diagnostic" aria-labelledby="t-diag">
+      <div class="wrap">
+        <div style="max-width:46rem;margin-bottom:3.5rem">
+          <h2 id="t-diag" class="h2" data-lines><span class="line-mask"><span>Diagnostic en ligne.</span></span></h2>
+          <p class="lead" style="margin-top:1.4rem">Choisissez ce que vous voyez. Chaque fiche donne la cause la plus probable, les gestes sans risque et le moment où il vaut mieux nous appeler.</p>
+        </div>
+        <Diagnostic />
+      </div>
+    </section>
+  </Fragment>
+</ServicePage>

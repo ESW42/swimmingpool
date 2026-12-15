@@ -1,0 +1,405 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Arrow from '../components/Arrow.astro';
+import Circuit from '../components/Circuit.astro';
+import Season from '../components/Season.astro';
+import ZoneMap from '../components/ZoneMap.astro';
+import Faq from '../components/Faq.astro';
+import { Image } from 'astro:assets';
+import { site, services, communes } from '../data/site';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const ph = (n: string) => photos[`../assets/photos/${n}.jpg`].default;
+
+const faq = [
+  { q: 'Combien de fois passez-vous en saison ?', a: 'Une fois par semaine de mai à septembre pour un contrat d’entretien complet. En juillet et en août, quand l’eau dépasse 28 °C, nous pouvons ajouter un contrôle de l’eau en milieu de semaine.' },
+  { q: 'Intervenez-vous sur une piscine que vous n’avez pas construite ?', a: 'Oui, sur la plupart des bassins : maçonnés, coques, liner, membrane armée, et sur les équipements des grandes marques. La première visite sert à faire l’état des lieux du bassin et du local technique.' },
+  { q: 'Quel est le délai pour un dépannage ?', a: 'Sous 48 heures en saison pour une eau verte ou une pompe à l’arrêt, souvent le lendemain. Nos clients sous contrat passent en priorité.' },
+  { q: 'Faites-vous les devis gratuitement ?', a: 'Oui. Pour l’entretien et le dépannage, un appel suffit souvent. Pour une construction ou une rénovation, nous venons voir le terrain ou le bassin avant de chiffrer, et le devis arrive sous 48 heures ouvrées après la visite.' },
+  { q: 'Jusqu’où vous déplacez-vous ?', a: `Dans un rayon d’environ 20 kilomètres autour de Saint-Rémy-de-Provence : ${communes.slice(1, 9).map((c) => c.name).join(', ')} et <a href="/zone-d-intervention/">les autres communes de la zone</a>.` },
+];
+const faqSchema = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+---
+<Base
+  title="Pisciniste à Saint-Rémy-de-Provence et dans les Alpilles | Aigo"
+  description="Entretien de piscine chaque semaine, dépannage sous 48 h, construction et rénovation à Saint-Rémy-de-Provence et dans les Alpilles. Devis gratuit."
+  schema={[faqSchema]}
+>
+  <link slot="head" rel="preload" as="image" href="/textures/bassin-poster.webp" imagesrcset="/textures/bassin-poster-800.webp 800w, /textures/bassin-poster.webp 1600w" imagesizes="(max-width: 980px) 100vw, 55vw" type="image/webp" fetchpriority="high" />
+
+  <!-- ============ Ouverture : le bassin ============ -->
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero__grid">
+      <div class="hero__copy" data-intro>
+        <p class="data hero__coord" data-intro-after>Saint-Rémy-de-Provence · 43°47′ N 4°49′ E</p>
+        <h1 id="h1">
+          <span class="display hero__display">
+            <span class="line-mask"><span>Une eau claire,</span></span>
+            <span class="line-mask"><span>d’avril à octobre.</span></span>
+          </span>
+          <span class="hero__kw">Pisciniste à <span class="nowrap">Saint-Rémy-de-Provence</span> et dans les Alpilles</span>
+        </h1>
+        <p class="lead hero__lead" data-intro-after>Entretien chaque semaine, dépannage sous 48 heures, construction et rénovation de bassins. Un seul atelier, à moins de vingt-cinq minutes de chez vous.</p>
+        <div class="hero__ctas" data-intro-after>
+          <a class="btn" href="/contact/">Demander un devis <span class="btn__chip"><Arrow /></span></a>
+          <a class="btn btn--ghost" href="/depannage-piscine/">Un problème avec l’eau <span class="btn__chip"><Arrow dir="e" /></span></a>
+        </div>
+      </div>
+
+      <div class="bassin hero__bassin">
+        <div class="bassin__water">
+          <img class="bassin__poster" src="/textures/bassin-poster.webp" srcset="/textures/bassin-poster-800.webp 800w, /textures/bassin-poster.webp 1600w" sizes="(max-width: 980px) 100vw, 55vw" alt="" width="1600" height="1200" fetchpriority="high" />
+          <canvas data-water="hero" aria-hidden="true"></canvas>
+        </div>
+        <dl class="bassin__readout data num" aria-label="Valeurs visées pour une eau équilibrée">
+          <div><dt>pH</dt><dd>7,2</dd></div>
+          <div><dt>Chlore libre</dt><dd>1,0 mg/L</dd></div>
+          <div><dt>Eau</dt><dd>26 °C</dd></div>
+        </dl>
+        <p class="bassin__hint data" aria-hidden="true"><span class="hint-fine">Passez la main sur l’eau</span><span class="hint-touch">Touchez l’eau</span></p>
+        <button type="button" class="bassin__pause data" data-water-pause aria-pressed="false" hidden>Figer l’eau</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Déclaration ============ -->
+  <section class="section intro" aria-label="L’atelier">
+    <div class="wrap">
+      <p class="statement intro__text" data-rise>
+        Nous entretenons, réparons et construisons des piscines entre Saint-Rémy, Eygalières et Maussane.
+        <span class="intro__chip" aria-hidden="true"><Image src={ph('bassin-couloir-vue-aerienne')} alt="" widths={[240, 480]} sizes="12rem" quality={70} /></span>
+        Chaque bassin a son technicien attitré, et vous recevez un compte rendu après chaque passage&#8239;: valeurs de l’eau, produits ajoutés, ce qu’il faudra surveiller.
+      </p>
+      <dl class="facts intro__facts" data-stagger>
+        <div><dt>Délai de dépannage</dt><dd class="num">48 h<small>en saison, souvent le lendemain</small></dd></div>
+        <div><dt>Rayon d’intervention</dt><dd class="num">20 km<small>{communes.length} communes autour de l’atelier</small></dd></div>
+        <div><dt>Passages en saison</dt><dd class="num">1 / sem.<small>de mai à septembre</small></dd></div>
+        <div><dt>Devis</dt><dd>Gratuit<small>envoyé sous 48 h ouvrées</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ Métiers ============ -->
+  <section class="section services" aria-labelledby="t-services">
+    <div class="wrap">
+      <div class="services__head">
+        <h2 id="t-services" class="h2" data-lines><span class="line-mask"><span>Cinq métiers,</span></span><span class="line-mask"><span>un même atelier.</span></span></h2>
+        <p class="lead" data-rise>Le technicien qui entretient votre piscine connaît la pompe que nous avons posée et le bassin que nous avons rénové. Vous avez un seul interlocuteur du premier coup de pioche à l’hivernage.</p>
+      </div>
+      <div class="services__list" data-service-list>
+        <ol>
+          {services.map((s) => (
+            <li data-service={s.n}>
+              <a href={s.href}>
+                <span class="data services__n">{s.n}</span>
+                <span class="services__thumb" aria-hidden="true"><Image src={ph(s.photo)} alt="" widths={[200, 400]} sizes="6rem" quality={65} /></span>
+                <span class="h3 services__t">{s.title}</span>
+                <span class="services__l">{s.line}</span>
+                <span class="services__go" aria-hidden="true"><Arrow /></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="services__preview" data-service-preview aria-hidden="true">
+          {services.map((s) => <div class="services__pimg" data-for={s.n}><Image src={ph(s.photo)} alt="" widths={[560, 840]} sizes="22rem" quality={70} loading="lazy" /></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Composition photo ============ -->
+  <section class="gallery" aria-label="Bassins en Provence">
+    <div class="wrap gallery__grid">
+      <Photo class="g1" name="bassin-mur-pierre-cypres" alt="Piscine bordée d’un mur en pierre sèche et de cyprès, terrasse en dalles claires" ratio="4 / 5" sizes="(max-width: 900px) 100vw, 42vw" position="40% 50%" drift={8} />
+      <div class="g2">
+        <Photo name="piscine-terrasse-pierre-soir" alt="Bassin rectangulaire et plage en pierre au soleil couchant, transats et parasols" ratio="3 / 2" sizes="(max-width: 900px) 100vw, 46vw" />
+        <p class="data cap"><span>Plage en pierre, éclairage de bassin</span><span>Rénovation</span></p>
+      </div>
+      <div class="g3">
+        <Photo name="lumiere-sous-eau" alt="Lumière du soleil traversant l’eau, vue de sous la surface" ratio="1 / 1" sizes="(max-width: 900px) 60vw, 24vw" />
+      </div>
+      <p class="g4 statement" data-rise>Le calcaire, le mistral et les étés à 35 °C fatiguent une piscine plus vite qu’ailleurs. Nous réglons l’entretien sur ce climat.</p>
+    </div>
+  </section>
+
+  <!-- ============ Circuit ============ -->
+  <section class="section circuit-sec" aria-labelledby="t-circuit">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="t-circuit" class="h2" data-lines><span class="line-mask"><span>Ce qui fait tourner</span></span><span class="line-mask"><span>une piscine.</span></span></h2>
+        <p class="lead" data-rise>Sept pièces travaillent pour que l’eau reste claire. Touchez un repère pour voir son rôle, ce qui l’use et ce que nous avons en stock.</p>
+      </div>
+      <Circuit />
+      <p data-rise style="margin-top:3rem"><a class="link-arrow" href="/pieces-et-equipements/">Toutes les pièces et les équipements <Arrow dir="e" /></a></p>
+    </div>
+  </section>
+
+  <!-- ============ Problèmes fréquents ============ -->
+  <section class="section on-deep trouble" aria-labelledby="t-trouble">
+    <div class="wrap trouble__grid">
+      <div>
+        <h2 id="t-trouble" class="h2" data-lines><span class="line-mask"><span>L’eau a tourné&#8239;?</span></span></h2>
+        <p class="lead" data-rise>Les huit pannes que nous voyons le plus, avec ce que vous pouvez faire vous-même avant de nous appeler.</p>
+        <p data-rise><a class="btn btn--light" href="/depannage-piscine/#diagnostic">Faire le diagnostic <span class="btn__chip"><Arrow /></span></a></p>
+      </div>
+      <ul class="trouble__list" data-stagger>
+        <li><a href="/depannage-piscine/#eau-verte"><span>Eau verte</span><span class="data">Algues, pH trop haut</span></a></li>
+        <li><a href="/depannage-piscine/#eau-trouble"><span>Eau trouble ou laiteuse</span><span class="data">Filtre, calcaire</span></a></li>
+        <li><a href="/depannage-piscine/#niveau-baisse"><span>Le niveau baisse</span><span class="data">Évaporation ou fuite</span></a></li>
+        <li><a href="/depannage-piscine/#pompe"><span>La pompe ne démarre plus</span><span class="data">Préfiltre, moteur</span></a></li>
+        <li><a href="/depannage-piscine/#electrolyseur"><span>Électrolyseur en alarme</span><span class="data">Sel, tartre</span></a></li>
+        <li><a href="/depannage-piscine/#liner"><span>Le liner fait des plis</span><span class="data">Ne videz pas</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Saison ============ -->
+  <section class="section" aria-labelledby="t-season">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="t-season" class="h2" data-lines><span class="line-mask"><span>Douze mois</span></span><span class="line-mask"><span>dans les Alpilles.</span></span></h2>
+        <p class="lead" data-rise>Le travail change avec la température de l’eau et le vent. Voici comment nous organisons l’année d’un bassin sous contrat.</p>
+      </div>
+      <Season />
+    </div>
+  </section>
+
+  <!-- ============ Formules ============ -->
+  <section class="section offers" aria-labelledby="t-offers">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="t-offers" class="h2" data-lines><span class="line-mask"><span>Trois façons</span></span><span class="line-mask"><span>de nous confier l’eau.</span></span></h2>
+        <p class="lead" data-rise>Les tarifs dépendent du volume du bassin, de son équipement et de la distance. Le devis est gratuit et vous engage pour une saison au plus.</p>
+      </div>
+      <div class="offer-grid" data-stagger>
+        <article class="offer">
+          <h3 class="h3">À la demande</h3>
+          <p class="offer__for">Vous entretenez vous-même et nous appelez pour les gros moments.</p>
+          <ul>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Remise en route au printemps</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Hivernage à l’automne</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Dépannage et analyse de l’eau</li>
+          </ul>
+          <a class="btn btn--ghost" href="/contact/?sujet=ponctuel">Demander un devis <span class="btn__chip"><Arrow /></span></a>
+        </article>
+        <article class="offer offer--deep on-deep">
+          <h3 class="h3">Saison</h3>
+          <p class="offer__for">Un passage chaque semaine de mai à septembre. La formule de la plupart de nos clients.</p>
+          <ul>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Remise en route et hivernage inclus</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Analyse de l’eau et dosage à chaque passage</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Fond, parois, ligne d’eau, paniers, contre-lavage</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Compte rendu envoyé après chaque visite</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Dépannage prioritaire</li>
+          </ul>
+          <a class="btn btn--light" href="/contact/?sujet=saison">Demander un devis <span class="btn__chip"><Arrow /></span></a>
+        </article>
+        <article class="offer">
+          <h3 class="h3">Toute l’année</h3>
+          <p class="offer__for">Pour une maison louée ou une résidence secondaire : nous gardons un œil sur le bassin même en votre absence.</p>
+          <ul>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Tout le contenu de la formule Saison</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Contrôle mensuel en hiver, après chaque coup de mistral</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Préparation avant l’arrivée des locataires</li>
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Révision annuelle du local technique</li>
+          </ul>
+          <a class="btn btn--ghost" href="/contact/?sujet=annuel">Demander un devis <span class="btn__chip"><Arrow /></span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Zone ============ -->
+  <section class="section on-ink zone" aria-labelledby="t-zone">
+    <div class="wrap zone__grid">
+      <div class="zone__text">
+        <h2 id="t-zone" class="h2" data-lines><span class="line-mask"><span>De Tarascon</span></span><span class="line-mask"><span>à Orgon.</span></span></h2>
+        <p class="lead" data-rise>L’atelier est à Saint-Rémy-de-Provence. Nos techniciens tournent chaque jour dans les Alpilles, la Montagnette et le val de Durance, pour rester à moins de vingt-cinq minutes de chaque bassin.</p>
+        <ul class="zone__list data" data-stagger>
+          {communes.map((c) => <li>{c.name}</li>)}
+        </ul>
+        <p data-rise><a class="link-arrow" href="/zone-d-intervention/">La zone en détail <Arrow dir="e" /></a></p>
+      </div>
+      <div class="zone__map" data-rise><ZoneMap /></div>
+    </div>
+  </section>
+
+  <!-- ============ Questions ============ -->
+  <section class="section" aria-labelledby="t-faq">
+    <div class="wrap split">
+      <div class="split__side">
+        <h2 id="t-faq" class="h2" data-lines><span class="line-mask"><span>Questions</span></span><span class="line-mask"><span>fréquentes.</span></span></h2>
+      </div>
+      <div class="split__main"><Faq items={faq} /></div>
+    </div>
+  </section>
+
+  <!-- ============ Dernier bassin ============ -->
+  <section class="closing" aria-label="Contact">
+    <div class="wrap closing__grid">
+      <Photo class="closing__photo" name="villa-contemporaine-piscine" alt="Villa contemporaine et piscine rectangulaire à fond sombre, plage en pierre claire" ratio="16 / 9" sizes="(max-width: 900px) 100vw, 64vw" drift={6} />
+      <div class="closing__text">
+        <h2 class="h2" data-lines><span class="line-mask"><span>Un bassin</span></span><span class="line-mask"><span>à construire&#8239;?</span></span></h2>
+        <p class="lead" data-rise>Nous dessinons des piscines en béton armé pour la maison, le terrain et la façon dont vous vous baignez. Première visite gratuite.</p>
+        <p data-rise><a class="btn" href="/construction-piscine/">Voir la construction <span class="btn__chip"><Arrow /></span></a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Ouverture ---------- */
+  .hero { position: relative; padding-top: clamp(6.5rem, 5rem + 4vw, 8.5rem); }
+  .hero__grid {
+    display: grid; grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); gap: 2.5rem var(--gutter);
+    max-width: 1720px; margin-inline: auto; padding-left: var(--gutter); align-items: center;
+    min-height: min(calc(100svh - 7rem), 920px);
+  }
+  .hero__copy { padding-block: 2rem 3rem; }
+  .hero__coord { color: var(--ink-2); margin-bottom: 1.8rem; }
+  .hero h1 { display: block; }
+  .hero__display { display: block; font-size: clamp(3.1rem, 1.2rem + 4.6vw, 6.5rem); }
+  .hero__kw { display: block; margin-top: 1.8rem; font-family: var(--f-body); font-weight: 500; font-size: var(--t-lead); letter-spacing: 0; line-height: 1.35; max-width: 26ch; }
+  .hero__lead { margin-top: 1rem; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 2.4rem; }
+
+  .bassin { position: relative; align-self: stretch; }
+  .hero__bassin {
+    min-height: 560px; height: 100%;
+    background: var(--stone-hi); padding: clamp(10px, 1.1vw, 18px); padding-right: 0;
+    border-radius: 8px 0 0 8px;
+    box-shadow: 0 0 0 1px rgb(15 34 38 / 0.05), 0 40px 80px -50px rgb(15 34 38 / 0.5);
+  }
+  .bassin__water { position: relative; height: 100%; overflow: clip; border-radius: 4px 0 0 4px; background: #5fa9b0; box-shadow: inset 0 0 0 1px rgb(15 34 38 / 0.08); touch-action: pan-y; }
+  .bassin__poster, .bassin canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bassin canvas { opacity: 0; transition: opacity 600ms var(--ease-enter); }
+  .bassin.is-live canvas { opacity: 1; }
+  .bassin__readout {
+    position: absolute; left: clamp(1.4rem, 2.4vw, 2.6rem); bottom: clamp(1.4rem, 2.4vw, 2.6rem);
+    display: flex; gap: 0.4rem; flex-wrap: wrap; pointer-events: none;
+  }
+  .bassin__readout div { display: flex; gap: 0.6rem; padding: 0.55rem 0.85rem; border-radius: 999px; background: rgb(241 239 234 / 0.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); }
+  .bassin__readout dt { color: var(--ink-2); }
+  .bassin__hint { position: absolute; right: clamp(1.4rem, 2.4vw, 2.6rem); top: clamp(1.4rem, 2.4vw, 2.6rem); color: var(--stone-hi); text-shadow: 0 1px 10px rgb(8 54 64 / 0.5); pointer-events: none; transition: opacity var(--dur-3) var(--ease-ui); }
+  .bassin__pause {
+    position: absolute; right: clamp(1.4rem, 2.4vw, 2.6rem); bottom: clamp(1.4rem, 2.4vw, 2.6rem);
+    min-height: 44px; padding: 0 1rem; border: 0; border-radius: 999px; cursor: pointer;
+    background: rgb(15 34 38 / 0.55); color: var(--stone-hi); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    transition: background-color var(--dur-2) var(--ease-ui);
+  }
+  .bassin__pause:hover { background: rgb(15 34 38 / 0.78); }
+  .hint-touch { display: none; }
+  @media (hover: none) { .hint-fine { display: none; } .hint-touch { display: inline; } }
+
+  @media (max-width: 980px) {
+    .hero__grid { grid-template-columns: 1fr; padding-right: var(--gutter); min-height: 0; }
+    .hero__copy { padding-block: 1rem 0; }
+    .hero__bassin { min-height: 0; height: 64svh; max-height: 560px; padding: 8px; border-radius: 8px; margin-inline: calc(var(--gutter) * -0.5); }
+    .bassin__water { border-radius: 4px; }
+    .bassin__readout { left: 1rem; bottom: 1rem; right: 4rem; }
+    .bassin__readout div:nth-child(3) { display: none; }
+    .bassin__pause { left: 1rem; right: auto; top: 1rem; bottom: auto; min-height: 40px; }
+    .bassin__hint { right: 1rem; top: 1.75rem; }
+  }
+
+  /* ---------- Déclaration ---------- */
+  .intro__text { max-width: 30ch; font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.5rem); }
+  .intro__chip { display: inline-block; width: 1.9em; height: 0.82em; vertical-align: -0.04em; margin-inline: 0.1em; border-radius: 999px; overflow: clip; }
+  .intro__chip :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .intro__facts { margin-top: clamp(4rem, 8vw, 7rem); }
+
+  /* ---------- Métiers ---------- */
+  .services { padding-top: 0; }
+  .services__head, .sec-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem var(--gutter); align-items: end; margin-bottom: clamp(3rem, 6vw, 5rem); }
+  .services__head > :first-child, .sec-head > :first-child { grid-column: 1 / span 7; }
+  .services__head > :last-child, .sec-head > :last-child { grid-column: 9 / span 4; margin: 0; }
+  @media (max-width: 900px) { .services__head > *, .sec-head > * { grid-column: 1 / -1 !important; } }
+
+  .services__list { position: relative; }
+  .services__list ol { list-style: none; border-top: 1px solid var(--line); }
+  .services__list li a {
+    display: grid; grid-template-columns: 4rem minmax(0, 4fr) minmax(0, 5fr) 3rem; align-items: center; gap: 1rem var(--gutter);
+    padding: clamp(1.4rem, 2.4vw, 2.2rem) 0; border-bottom: 1px solid var(--line); text-decoration: none;
+    transition: color var(--dur-2) var(--ease-ui);
+  }
+  .services__thumb { display: none; }
+  .services__n { color: var(--ink-2); }
+  .services__t { font-size: clamp(2rem, 1.4rem + 2vw, 3.4rem); line-height: 1; }
+  .services__l { color: var(--ink-2); max-width: 40ch; }
+  .services__go { justify-self: end; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-strong); transition: background-color var(--dur-2) var(--ease-ui), color var(--dur-2) var(--ease-ui); }
+  .services__go :global(svg) { width: 14px; height: 14px; }
+  .services__list li a:hover .services__go { background: var(--ink); color: var(--stone-hi); }
+  .services__list:hover li a { color: rgb(15 34 38 / 0.42); }
+  .services__list:hover li a:hover { color: var(--ink); }
+  .services__preview {
+    position: absolute; left: 0; top: 0; width: 20rem; aspect-ratio: 4 / 3; pointer-events: none; z-index: 2;
+    translate: -50% -50%; opacity: 0; scale: 0.92; border-radius: 6px; overflow: clip;
+    transition: opacity var(--dur-2) var(--ease-ui), scale var(--dur-3) var(--ease-ui);
+  }
+  .services__preview.is-on { opacity: 1; scale: 1; }
+  .services__pimg { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-2) var(--ease-ui); }
+  .services__pimg.is-on { opacity: 1; }
+  .services__pimg :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (hover: none), (pointer: coarse) { .services__preview { display: none; } }
+  @media (max-width: 900px) {
+    .services__list li a { grid-template-columns: 5.5rem minmax(0, 1fr) 2.75rem; grid-template-areas: 'thumb t go' 'thumb l go'; row-gap: 0.35rem; }
+    .services__n { display: none; }
+    .services__thumb { display: block; grid-area: thumb; width: 5.5rem; aspect-ratio: 1; border-radius: 4px; overflow: clip; }
+    .services__thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+    .services__t { grid-area: t; font-size: 1.9rem; }
+    .services__l { grid-area: l; font-size: var(--t-small); line-height: 1.45; }
+    .services__go { grid-area: go; width: 2.5rem; height: 2.5rem; }
+  }
+
+  /* ---------- Composition photo ---------- */
+  .gallery { padding-bottom: var(--section); }
+  .gallery__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }
+  .gallery__grid :global(.g1) { grid-column: 1 / span 5; grid-row: 1 / span 2; }
+  .g2 { grid-column: 7 / span 6; margin-top: clamp(2rem, 10vw, 9rem); }
+  .g3 { grid-column: 7 / span 3; }
+  .g4 { grid-column: 10 / span 3; font-size: clamp(1.35rem, 1rem + 0.9vw, 1.9rem); line-height: 1.25; align-self: end; margin: 0; }
+  @media (max-width: 900px) {
+    .gallery__grid :global(.g1) { grid-column: 1 / -1; grid-row: auto; }
+    .g2 { grid-column: 1 / -1; margin-top: 0; }
+    .g3 { grid-column: 1 / span 7; }
+    .g4 { grid-column: 1 / -1; }
+  }
+
+  /* ---------- Problèmes ---------- */
+  .trouble__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem var(--gutter); }
+  .trouble__grid > :first-child { grid-column: 1 / span 5; }
+  .trouble__grid .lead { margin: 1.6rem 0 2.2rem; }
+  .trouble__list { grid-column: 7 / span 6; list-style: none; border-top: 1px solid rgb(233 241 239 / 0.2); }
+  .trouble__list a {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.25rem 0;
+    border-bottom: 1px solid rgb(233 241 239 / 0.2); text-decoration: none;
+    font-family: var(--f-display); font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); line-height: 1.1;
+    transition: color var(--dur-2) var(--ease-ui);
+  }
+  .trouble__list a .data { color: rgb(233 241 239 / 0.66); white-space: nowrap; transition: color var(--dur-2) var(--ease-ui); }
+  .trouble__list:hover a { color: rgb(233 241 239 / 0.5); }
+  .trouble__list a:hover, .trouble__list a:focus-visible { color: #fff; }
+  .trouble__list a:hover .data { color: #fff; }
+  @media (max-width: 900px) { .trouble__grid > :first-child, .trouble__list { grid-column: 1 / -1; } .trouble__list a { flex-direction: column; gap: 0.3rem; } }
+
+  /* ---------- Zone ---------- */
+  .zone__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem var(--gutter); align-items: center; }
+  .zone__text { grid-column: 1 / span 5; }
+  .zone__text .lead { margin: 1.6rem 0 2rem; }
+  .zone__list { list-style: none; columns: 2; column-gap: 1.5rem; color: rgb(233 241 239 / 0.8); margin-bottom: 1.5rem; }
+  .zone__list li { padding: 0.25rem 0; break-inside: avoid; }
+  .zone__map { grid-column: 6 / span 7; }
+  @media (max-width: 900px) { .zone__text, .zone__map { grid-column: 1 / -1; } }
+
+  /* ---------- Fin ---------- */
+  .closing { padding-bottom: var(--section); }
+  .closing__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem var(--gutter); align-items: end; }
+  .closing__grid :global(.closing__photo) { grid-column: 1 / span 7; }
+  .closing__text { grid-column: 8 / span 5; }
+  .closing__text .lead { margin: 1.4rem 0 2rem; }
+  @media (max-width: 900px) { .closing__grid :global(.closing__photo), .closing__text { grid-column: 1 / -1; } }
+</style>

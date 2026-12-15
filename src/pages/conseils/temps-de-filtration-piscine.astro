@@ -1,0 +1,29 @@
+---
+import Article from '../../layouts/Article.astro';
+const rows = [[16, '8 h'], [20, '10 h'], [24, '12 h'], [26, '13 h'], [28, '14 h'], [30, '15 h et plus'], [32, 'en continu']];
+---
+<Article slug="temps-de-filtration-piscine" toc={[
+  { id: 'regle', label: 'La règle de base' },
+  { id: 'tableau', label: 'Le tableau' },
+  { id: 'horaires', label: 'À quelles heures' },
+  { id: 'canicule', label: 'Pendant une canicule' },
+]}>
+  <p>Une piscine bien filtrée consomme moins de produits et reste claire même après un orage. Mais filtrer 24 heures sur 24 tout l’été use la pompe et coûte cher en électricité. Voici comment régler l’horloge.</p>
+
+  <h2 id="regle">La règle de base</h2>
+  <p>On filtre, en heures par jour, la moitié de la température de l’eau. Une eau à 26 °C demande environ 13 heures de filtration. C’est un point de départ&#8239;: un bassin très fréquenté, ombragé par des pins ou exposé au mistral demande un peu plus.</p>
+
+  <h2 id="tableau">Le tableau</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th scope="col">Température de l’eau</th><th scope="col">Filtration par jour</th></tr></thead>
+    <tbody>{rows.map(([t, h]) => <tr><td class="num">{t} °C</td><td>{h}</td></tr>)}</tbody>
+  </table>
+  </div>
+
+  <h2 id="horaires">À quelles heures</h2>
+  <p>Filtrez surtout pendant les heures chaudes, quand les algues se développent et que les baigneurs sont dans l’eau. Une bonne répartition&#8239;: un bloc principal de la fin de matinée au milieu de l’après-midi, puis un second bloc en soirée. Avec une pompe à vitesse variable, on peut tourner plus longtemps à petite vitesse pour une consommation moindre.</p>
+
+  <h2 id="canicule">Pendant une canicule</h2>
+  <p>Au-delà de 30 °C d’eau, la règle ne suffit plus. Passez en filtration continue, contrôlez le pH et le chlore tous les deux jours, et videz les paniers plus souvent. Si l’eau commence à se troubler malgré tout, voyez <a href="/conseils/piscine-eau-verte/">comment rattraper une eau verte</a> ou <a href="/depannage-piscine/">appelez-nous</a>.</p>
+</Article>

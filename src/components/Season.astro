@@ -1,0 +1,52 @@
+---
+// L'année d'un bassin dans les Alpilles, mois par mois.
+const months = [
+  { m: 'Janv.', k: 'hiver', t: 'Hivernage actif : filtration réduite, contrôle mensuel.' },
+  { m: 'Févr.', k: 'hiver', t: 'Vérification du local technique, commandes de pièces.' },
+  { m: 'Mars', k: 'hiver', t: 'Révision de la pompe à chaleur et des sondes.' },
+  { m: 'Avril', k: 'start', t: 'Remise en route dès que l’eau passe 12 à 15 °C.' },
+  { m: 'Mai', k: 'season', t: 'Pollen et chatons de platane : skimmers à surveiller.' },
+  { m: 'Juin', k: 'season', t: 'Passages hebdomadaires, filtration allongée.' },
+  { m: 'Juil.', k: 'peak', t: 'Eau au-dessus de 28 °C : le chlore part vite, contrôles serrés.' },
+  { m: 'Août', k: 'peak', t: 'Orages de fin d’été : risque d’eau verte en 48 h.' },
+  { m: 'Sept.', k: 'season', t: 'Dernières semaines de baignade, pompe à chaleur utile.' },
+  { m: 'Oct.', k: 'start', t: 'Feuilles mortes : bâche et nettoyage du fond.' },
+  { m: 'Nov.', k: 'hiver', t: 'Mise en hivernage sous 12 °C d’eau.' },
+  { m: 'Déc.', k: 'hiver', t: 'Mistral et gel : protections, niveau d’eau, flotteurs.' },
+];
+const legend = { hiver: 'Hivernage', start: 'Mise en route / sortie', season: 'Saison', peak: 'Pleine chaleur' };
+---
+<div class="season">
+  <ol class="season__row" aria-label="Calendrier d’entretien sur douze mois">
+    {months.map((x) => (
+      <li class:list={['season__m', `is-${x.k}`]}>
+        <span class="season__bar" aria-hidden="true"></span>
+        <strong class="data">{x.m}</strong>
+        <span class="sr-only">{legend[x.k as keyof typeof legend]} :</span>
+        <p>{x.t}</p>
+      </li>
+    ))}
+  </ol>
+  <ul class="season__legend data" aria-hidden="true">
+    {Object.entries(legend).map(([k, v]) => <li><i class={`is-${k}`}></i>{v}</li>)}
+  </ul>
+</div>
+<style>
+  .season__row { list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 2px; }
+  .season { position: relative; }
+  .season__m { position: relative; padding-right: 0.6rem; }
+  .season__bar { display: block; height: 10px; margin-bottom: 1rem; background: var(--c); border-radius: 1px; }
+  .season__m strong { display: block; font-weight: 400; margin-bottom: 0.5rem; }
+  .season__m p { font-size: 0.875rem; line-height: 1.45; color: var(--ink-2); margin: 0; }
+  .is-hiver { --c: #c5c9c4; }
+  .is-start { --c: #7fb3b6; }
+  .is-season { --c: #2d7f89; }
+  .is-peak { --c: var(--deep-2); }
+  .season__legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 2rem; color: var(--ink-2); }
+  .season__legend i { display: inline-block; width: 18px; height: 8px; background: var(--c); margin-right: 0.5rem; }
+  @media (max-width: 980px) {
+    .season { overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; }
+    .season__row { grid-template-columns: repeat(12, 11.5rem); }
+    .season__m { scroll-snap-align: start; }
+  }
+</style>

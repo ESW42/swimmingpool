@@ -1,0 +1,119 @@
+---
+import Base from './Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Photo from '../components/Photo.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Arrow from '../components/Arrow.astro';
+import { site, communes } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  crumb: string;
+  h1: string[];
+  kw: string;
+  lead: string;
+  photo: string;
+  photoAlt: string;
+  photoPosition?: string;
+  toc: { id: string; label: string }[];
+  faq?: { q: string; a: string }[];
+  service?: { name: string; type: string; description: string };
+  facts?: { dt: string; dd: string; small?: string }[];
+  cta?: { title?: string; text?: string };
+}
+const { title, description, crumb, h1, kw, lead, photo, photoAlt, photoPosition, toc, faq = [], service, facts = [], cta = {} } = Astro.props;
+const url = new URL(Astro.url.pathname, site.url).href;
+
+const schema: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: crumb, item: url },
+    ],
+  },
+];
+if (service) schema.push({
+  '@context': 'https://schema.org', '@type': 'Service', name: service.name, serviceType: service.type, description: service.description, url,
+  provider: { '@id': `${site.url}/#entreprise` },
+  areaServed: communes.map((c) => ({ '@type': 'City', name: c.name })),
+});
+if (faq.length) schema.push({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+});
+---
+<Base title={title} description={description} schema={schema}>
+  <header class="page-head wrap">
+    <Crumbs items={[{ label: crumb }]} />
+    <div class="page-head__grid">
+      <h1 class="page-head__title" data-intro>
+        <span class="display">{h1.map((l) => <span class="line-mask"><span>{l}</span></span>)}</span>
+        <span class="ph-kw" data-intro-after>{kw}</span>
+      </h1>
+      <div class="page-head__aside" data-intro-after>
+        <p class="lead">{lead}</p>
+        <a class="btn" href="/contact/">Demander un devis <span class="btn__chip"><Arrow /></span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <Photo name={photo} alt={photoAlt} ratio="21 / 9" sizes="100vw" priority unveil={false} drift={6} position={photoPosition} class="ph-photo" />
+  </div>
+
+  {facts.length > 0 && (
+    <div class="wrap ph-facts">
+      <dl class="facts" data-stagger>
+        {facts.map((f) => <div><dt>{f.dt}</dt><dd class="num">{f.dd}{f.small && <small>{f.small}</small>}</dd></div>)}
+      </dl>
+    </div>
+  )}
+
+  <slot name="before" />
+
+  <section class="section">
+    <div class="wrap split">
+      <aside class="split__side">
+        <div class="sticky-side">
+          <p class="data muted" style="margin-bottom:1rem">Sur cette page</p>
+          <ol class="toc">{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+          <div class="ph-call">
+            <p class="data muted">Une urgence&#8239;?</p>
+            <a class="ph-tel num" href={`tel:${site.phoneIntl}`}>{site.phone}</a>
+            <p class="data muted">Lun.–ven., 8 h–18 h</p>
+          </div>
+        </div>
+      </aside>
+      <div class="split__main prose">
+        <slot />
+      </div>
+    </div>
+  </section>
+
+  <slot name="after" />
+
+  {faq.length > 0 && (
+    <section class="section" aria-labelledby="t-faq" style="padding-top:0">
+      <div class="wrap split">
+        <div class="split__side"><h2 id="t-faq" class="h2" data-lines><span class="line-mask"><span>Questions</span></span><span class="line-mask"><span>fréquentes.</span></span></h2></div>
+        <div class="split__main"><Faq items={faq} /></div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand {...cta} />
+</Base>
+
+<style>
+  .ph-kw { display: block; margin-top: 1.4rem; font-family: var(--f-body); font-weight: 500; font-size: var(--t-lead); line-height: 1.35; }
+  .page-head :global(.display) { font-size: clamp(3rem, 1.4rem + 4.8vw, 6.8rem); display: block; }
+  :global(.ph-photo) { margin-bottom: 0; }
+  .ph-facts { margin-top: clamp(3rem, 6vw, 5rem); }
+  .ph-call { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .ph-tel { display: inline-block; font-family: var(--f-display); font-size: 2rem; text-decoration: none; margin: 0.3rem 0; }
+  .ph-tel:hover { color: var(--deep); }
+  @media (max-width: 900px) { .split__side .toc, .split__side > .sticky-side > p:first-child { display: none; } .ph-call { margin-top: 0; } }
+</style>

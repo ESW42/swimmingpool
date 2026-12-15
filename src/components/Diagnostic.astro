@@ -1,0 +1,137 @@
+---
+// Outil de diagnostic. Sans JS, toutes les réponses restent lisibles à la suite.
+import { site } from '../data/site';
+import Arrow from './Arrow.astro';
+
+const symptoms = [
+  {
+    id: 'eau-verte', label: 'L’eau est verte',
+    title: 'Eau verte : des algues ont pris le dessus',
+    cause: 'Le chlore n’a pas suivi. Souvent après un orage, une semaine au-dessus de 30 °C ou une panne de filtration de quelques jours. Un pH supérieur à 7,6 suffit aussi : le chlore est là mais il ne désinfecte presque plus.',
+    diy: ['Mesurez le pH et ramenez-le entre 7,0 et 7,4 avant tout traitement.', 'Brossez parois et fond, videz les paniers de skimmer et de pompe.', 'Faites un traitement choc, puis laissez filtrer 24 à 48 h sans arrêt.', 'Lancez un contre-lavage quand la pression du filtre remonte.'],
+    call: 'L’eau est encore verte au bout de 48 h, ou vous ne voyez plus le fond.',
+    delay: 'Intervention sous 48 h en saison.',
+  },
+  {
+    id: 'eau-trouble', label: 'L’eau est trouble ou laiteuse',
+    title: 'Eau trouble : la filtration ou le calcaire',
+    cause: 'Un filtre encrassé, une filtration trop courte pour la chaleur, ou une eau dure dont le calcaire précipite quand le pH monte. Dans les Alpilles, l’eau de remplissage est souvent calcaire.',
+    diy: ['Contrôlez la pression du filtre et faites un contre-lavage.', 'Calez la filtration sur la température de l’eau divisée par deux (28 °C : 14 h par jour).', 'Mesurez pH et TAC, corrigez le pH en premier.'],
+    call: 'La pression reste haute après contre-lavage, ou l’eau ne s’éclaircit pas en trois jours.',
+    delay: 'Diagnostic sous 48 h.',
+  },
+  {
+    id: 'niveau-baisse', label: 'Le niveau baisse',
+    title: 'Le niveau baisse : évaporation ou fuite',
+    cause: 'Par fort mistral et grosse chaleur, un bassin peut perdre près d’un centimètre par jour sans aucune fuite. Au-delà, ou si la baisse continue la nuit, une canalisation, une pièce à sceller ou le liner peut fuir.',
+    diy: ['Faites le test du seau : un seau rempli posé sur une marche, niveau marqué dedans et sur la paroi. Comparez après 24 h, filtration coupée.', 'Notez si la perte s’arrête quand le niveau atteint le bas du skimmer : la fuite est alors sur le skimmer.'],
+    call: 'Le bassin perd plus que le seau. Nous recherchons la fuite par mise en pression des canalisations et par colorant.',
+    delay: 'Recherche de fuite planifiée sous une semaine.',
+  },
+  {
+    id: 'pompe', label: 'La pompe ne démarre pas ou fait du bruit',
+    title: 'Pompe : désamorcée, bouchée ou en fin de vie',
+    cause: 'Un préfiltre plein, un niveau d’eau trop bas au skimmer, un joint de couvercle qui prend l’air. Un bruit de roulement ou un disjoncteur qui saute annonce plutôt un moteur ou un condensateur fatigué.',
+    diy: ['Coupez l’alimentation au coffret.', 'Videz le panier de préfiltre, vérifiez le joint du couvercle.', 'Remontez le niveau d’eau au milieu de la bouche du skimmer.'],
+    call: 'Le disjoncteur saute, la pompe chauffe ou grince. Nous avons en stock les pompes les plus courantes et pouvons remplacer le jour même.',
+    delay: 'Dépannage sous 24 à 48 h.',
+  },
+  {
+    id: 'pression', label: 'La pression du filtre monte',
+    title: 'Pression du filtre : le média est colmaté',
+    cause: 'Au-dessus de 0,5 bar de plus que la pression filtre propre, l’eau passe mal. Le sable s’agglomère avec le temps et le calcaire : un contre-lavage ne suffit plus au bout de cinq ans environ.',
+    diy: ['Faites un contre-lavage puis un rinçage.', 'Notez la pression juste après : c’est votre référence.'],
+    call: 'La pression remonte en quelques jours. Nous remplaçons le sable ou passons au verre filtrant.',
+    delay: 'Sous une semaine.',
+  },
+  {
+    id: 'electrolyseur', label: 'L’électrolyseur est en alarme',
+    title: 'Électrolyseur : sel, tartre ou eau trop froide',
+    cause: 'Taux de sel trop bas, cellule entartrée, ou eau sous 15 °C : la production de chlore baisse et l’appareil se protège. Une cellule dure en général entre trois et cinq saisons.',
+    diy: ['Mesurez le sel avec des bandelettes adaptées et corrigez selon la notice de l’appareil.', 'Inspectez la cellule : un dépôt blanc se détartre avec le produit du fabricant.'],
+    call: 'L’alarme revient sel corrigé et cellule propre. Nous testons la cellule et l’alimentation.',
+    delay: 'Sous 48 h.',
+  },
+  {
+    id: 'liner', label: 'Le liner fait des plis',
+    title: 'Liner qui plisse ou se décolle',
+    cause: 'Un liner se rétracte avec l’âge et le soleil, surtout au-dessus de la ligne d’eau. Après de fortes pluies, l’eau sous le bassin peut aussi le pousser.',
+    diy: ['Ne videz surtout pas la piscine : un liner sec se déchire ou ne se remet pas en place.', 'Gardez le niveau d’eau normal et prenez des photos.'],
+    call: 'Dès que vous voyez un pli ou une poche. Selon l’âge, nous recalons le liner ou chiffrons son remplacement.',
+    delay: 'Visite sous une semaine.',
+  },
+  {
+    id: 'calcaire', label: 'Traces blanches sur la ligne d’eau',
+    title: 'Calcaire sur la ligne d’eau',
+    cause: 'Eau dure et pH qui monte avec la chaleur : le calcaire se dépose là où l’eau s’évapore.',
+    diy: ['Maintenez le pH vers 7,2.', 'Nettoyez avec un produit spécial ligne d’eau, jamais avec un abrasif.', 'Un séquestrant calcaire limite les dépôts sur les cellules et les parois.'],
+    call: 'Le dépôt est épais ou a gagné les margelles. Nous faisons un nettoyage complet.',
+    delay: 'Au prochain passage d’entretien.',
+  },
+];
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class:list={['diag', { 'diag--compact': compact }]} data-diag>
+  <div class="diag__pick">
+    <p class="data muted diag__label" id="diag-q">Que se passe-t-il&#8239;?</p>
+    <ul class="diag__list" role="list" aria-labelledby="diag-q">
+      {symptoms.map((s) => (
+        <li><button type="button" class="diag__btn" data-symptom={s.id} aria-pressed="false" aria-controls={s.id}>{s.label}<Arrow dir="e" /></button></li>
+      ))}
+    </ul>
+    <p class="sr-only" aria-live="polite" data-diag-live></p>
+  </div>
+  <div class="diag__answers">
+    {symptoms.map((s) => (
+      <article class="diag__answer" id={s.id} data-answer={s.id}>
+        <h3 class="h3">{s.title}</h3>
+        <p class="diag__cause">{s.cause}</p>
+        <div class="diag__cols">
+          <div>
+            <h4 class="data">Ce que vous pouvez faire</h4>
+            <ol>{s.diy.map((d) => <li>{d}</li>)}</ol>
+          </div>
+          <div>
+            <h4 class="data">Quand nous appeler</h4>
+            <p>{s.call}</p>
+            <p class="data diag__delay">{s.delay}</p>
+            <a class="btn" href={`tel:${site.phoneIntl}`}>Appeler l’atelier <span class="btn__chip"><Arrow dir="e" /></span></a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .diag { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 3rem var(--gutter); align-items: start; }
+  .diag__pick { position: sticky; top: 6.5rem; }
+  .diag__label { margin-bottom: 1rem; }
+  .diag__list { list-style: none; border-top: 1px solid var(--line); }
+  .diag__btn {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; text-align: left;
+    background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer;
+    padding: 1rem 0.25rem; min-height: 3.25rem; font-size: 1.0625rem; color: var(--ink-2);
+    transition: color var(--dur-1) var(--ease-ui), padding var(--dur-2) var(--ease-ui);
+  }
+  .diag__btn :global(svg) { width: 14px; height: 14px; flex: none; opacity: 0; transition: opacity var(--dur-2) var(--ease-ui), transform var(--dur-2) var(--ease-ui); transform: translateX(-6px); }
+  .diag__btn:hover { color: var(--ink); }
+  .diag__btn[aria-pressed='true'] { color: var(--ink); font-weight: 500; }
+  .diag__btn[aria-pressed='true'] :global(svg), .diag__btn:hover :global(svg) { opacity: 1; transform: none; }
+  .diag__answer { padding: 2.25rem clamp(1.25rem, 3vw, 2.75rem) 2.5rem; background: var(--stone-hi); border-radius: 6px; box-shadow: 0 0 0 1px rgb(15 34 38 / 0.06); }
+  .diag__answer + .diag__answer { margin-top: 1.5rem; }
+  :global(.is-js) > .diag__answers > .diag__answer + .diag__answer { margin-top: 0; }
+  .diag__answer .h3 { margin-bottom: 1rem; }
+  .diag__cause { font-size: var(--t-lead); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+  .diag__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--gutter); margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  .diag__cols h4 { font-weight: 400; color: var(--ink-2); margin: 0 0 0.9rem; }
+  .diag__cols ol { padding-left: 1.2em; display: grid; gap: 0.55rem; }
+  .diag__cols ol li::marker { font-family: var(--f-data); font-size: 0.8em; color: var(--deep); }
+  .diag__delay { color: var(--deep); margin: 1rem 0 1.4rem; }
+  @media (max-width: 900px) {
+    .diag { grid-template-columns: 1fr; }
+    .diag__pick { position: static; }
+    .diag__cols { grid-template-columns: 1fr; }
+  }
+</style>
