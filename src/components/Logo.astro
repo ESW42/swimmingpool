@@ -1,9 +1,17 @@
 ---
-import { logoViewBox, logoLetters, logoRing, logoWater } from '../data/logo';
+// Logo Aigo : les capitales coupées par la ligne d'eau.
+import { logoViewBox, logoPath, logoCut } from '../data/logo';
 interface Props { class?: string; title?: string }
-const { class: cls, title = 'Aigo' } = Astro.props;
+const { class: cls, title } = Astro.props;
+const id = 'lw' + Math.random().toString(36).slice(2, 8);
+const [x, y, w, h] = logoViewBox.split(' ').map(Number);
 ---
-<svg class={cls} viewBox={logoViewBox} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
-  <path fill="currentColor" fill-rule="evenodd" d={`${logoLetters} ${logoRing}`} />
-  <path class="logo-water" fill="currentColor" d={logoWater} />
+<svg class:list={['logo', cls]} viewBox={logoViewBox} xmlns="http://www.w3.org/2000/svg" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} focusable="false">
+  <defs>
+    <mask id={id} maskUnits="userSpaceOnUse" x={x} y={y} width={w} height={h}>
+      <rect x={x} y={y} width={w} height={h} fill="#fff" />
+      <rect x={x} y={logoCut.y - logoCut.h / 2} width={w} height={logoCut.h} fill="#000" />
+    </mask>
+  </defs>
+  <path d={logoPath} fill="currentColor" mask={`url(#${id})`} />
 </svg>

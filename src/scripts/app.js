@@ -1,16 +1,17 @@
 // Comportements de toutes les pages. Le contenu est visible sans JS :
-// les états de départ des animations sont posés au moment où elles commencent.
-import gsap from 'gsap';
+// les états de départ des animations sont posés au moment où elles commencent,
+// et uniquement quand le visiteur accepte le mouvement.
+import { init as initMotion, getLenis } from './motion-core.js';
+import { initMagnetic } from './magnetic.js';
+import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-
-gsap.registerPlugin(ScrollTrigger);
+import { SplitText } from 'gsap/SplitText';
 
 const root = document.documentElement;
 const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-/* ---------------- Menu mobile ---------------- */
+/* ---------------- Menu plein écran ---------------- */
 function setupMenu() {
   const burger = document.querySelector('[data-burger]');
   const menu = document.getElementById('menu');
@@ -23,10 +24,10 @@ function setupMenu() {
     menu.toggleAttribute('inert', !v);
     if (v) {
       lastFocus = document.activeElement;
-      window.__lenis?.stop();
-      setTimeout(() => menu.querySelector('a')?.focus({ preventScroll: true }), 300);
+      getLenis()?.stop();
+      setTimeout(() => menu.querySelector('a')?.focus({ preventScroll: true }), 350);
     } else {
-      window.__lenis?.start();
+      getLenis()?.start();
       (lastFocus || burger).focus({ preventScroll: true });
     }
   };
@@ -35,123 +36,91 @@ function setupMenu() {
     if (e.key === 'Escape' && root.classList.contains('menu-open')) open(false);
   });
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) open(false); });
+  // passage en grand écran : le menu n'a plus lieu d'être
+  window.matchMedia('(min-width: 64em)').addEventListener('change', (e) => { if (e.matches && root.classList.contains('menu-open')) open(false); });
 }
 
-/* ---------------- Navigation qui se range au défilement ---------------- */
-function setupNavHide() {
-  const nav = document.querySelector('.nav');
+/* ---------------- Navigation : transparente sur la photo, pleine ensuite, rangée en descente ---------------- */
+function setupNav() {
+  const nav = document.querySelector('[data-nav]');
   if (!nav) return;
+  const onPhoto = nav.hasAttribute('data-on-photo');
+  const hero = document.querySelector('[data-hero]');
   let last = window.scrollY;
-  const onScroll = () => {
+  let ticking = false;
+  const update = () => {
+    ticking = false;
     const y = window.scrollY;
-    const goingDown = y > last + 4;
-    const goingUp = y < last - 4;
-    if (goingDown && y > 320 && !root.classList.contains('menu-open')) nav.classList.add('is-hidden');
-    else if (goingUp || y < 120) nav.classList.remove('is-hidden');
+    if (onPhoto) {
+      const limit = hero ? hero.offsetHeight - nav.offsetHeight - 24 : 80;
+      nav.classList.toggle('is-solid', y > limit);
+    }
+    if (y > last + 4 && y > 420 && !root.classList.contains('menu-open')) nav.classList.add('is-hidden');
+    else if (y < last - 4 || y < 160) nav.classList.remove('is-hidden');
     last = y;
   };
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
+  update();
 }
 
-/* ---------------- Défilement doux ---------------- */
-function setupLenis() {
-  if (reduceMQ.matches) return null;
-  const lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), anchors: { offset: -96 } });
-  window.__lenis = lenis;
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
-  return lenis;
+/* ---------------- Verre liquide : le reflet suit le pointeur ---------------- */
+function setupGlass() {
+  if (!fine.matches) return;
+  document.addEventListener('pointermove', (e) => {
+    const g = e.target.closest?.('.glass');
+    if (!g) return;
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+    g.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+  }, { passive: true });
 }
 
-/* ---------------- Révélations ---------------- */
-function setupReveals(mm) {
+/* ---------------- Héros : la photo se cadre en carte quand on descend ---------------- */
+function setupHero(mm) {
+  const hero = document.querySelector('[data-hero]');
+  if (!hero) return;
+  const frame = hero.querySelector('[data-hero-frame]');
+  const img = frame?.querySelector('img');
+  const content = hero.querySelector('[data-hero-content]');
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 48em)', () => {
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 },
+    });
+    if (frame) tl.fromTo(frame, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(7% 4% 12% 4% round 28px)' }, 0);
+    if (img) tl.fromTo(img, { scale: 1 }, { scale: 1.12 }, 0);
+    if (content) tl.fromTo(content, { yPercent: 0 }, { yPercent: -18 }, 0);
+    return () => { gsap.set([frame, img, content].filter(Boolean), { clearProps: 'clipPath,transform,scale' }); };
+  });
+}
+
+/* ---------------- Énoncé : les mots se « remplissent » à la lecture ---------------- */
+function setupRead(mm) {
+  const els = document.querySelectorAll('[data-read]');
+  if (!els.length) return;
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    // Titres : chaque ligne monte dans son masque
-    gsap.utils.toArray('[data-lines]').forEach((el) => {
-      const lines = el.querySelectorAll('.line-mask > span');
-      if (!lines.length) return;
-      ScrollTrigger.create({
-        trigger: el, start: 'top 88%', once: true,
-        onEnter: () => gsap.fromTo(lines, { yPercent: 108 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }),
+    const splits = [];
+    els.forEach((el) => {
+      const split = SplitText.create(el, { type: 'words', wordsClass: 'w', aria: 'none' });
+      splits.push(split);
+      // plancher de contraste : les mots « en attente » restent lisibles (≥ 3:1 en grand corps)
+      const cs = getComputedStyle(root);
+      gsap.fromTo(split.words, { color: cs.getPropertyValue('--ink-3').trim() || '#7a8286' }, {
+        color: cs.getPropertyValue('--ink').trim() || '#0d1215', ease: 'none', stagger: 0.1,
+        scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true },
       });
     });
-    // Blocs : léger tassement vertical, jamais caché à l'avance
-    gsap.utils.toArray('[data-rise]').forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.9) return;
-      ScrollTrigger.create({
-        trigger: el, start: 'top 92%', once: true,
-        onEnter: () => gsap.fromTo(el, { y: 28, autoAlpha: 0.001 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }),
-      });
-    });
-    // Groupes : enfants en cascade dans l'ordre de lecture
-    gsap.utils.toArray('[data-stagger]').forEach((el) => {
-      const kids = Array.from(el.children);
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.9) return;
-      ScrollTrigger.create({
-        trigger: el, start: 'top 90%', once: true,
-        onEnter: () => gsap.fromTo(kids, { y: 22, autoAlpha: 0.001 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power3.out', stagger: Math.min(0.07, 0.5 / kids.length), clearProps: 'transform,opacity,visibility' }),
-      });
-    });
-    // Photos : le cadre se dévoile de bas en haut, comme l'eau qui monte
-    gsap.utils.toArray('[data-unveil]').forEach((el) => {
-      const img = el.querySelector('img');
-      ScrollTrigger.create({
-        trigger: el, start: 'top 88%', once: true,
-        onEnter: () => {
-          gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut', clearProps: 'clipPath' });
-          if (img) gsap.fromTo(img, { scale: 1.12 }, { scale: 1, duration: 1.6, ease: 'expo.out' });
-        },
-      });
-    });
-    // Parallaxe douce sur certaines images
-    gsap.utils.toArray('[data-drift]').forEach((el) => {
-      const amt = parseFloat(el.dataset.drift || '8');
-      gsap.fromTo(el, { yPercent: -amt / 2 }, { yPercent: amt / 2, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
+    return () => splits.forEach((s) => s.revert());
   });
 }
 
-/* ---------------- Ouverture de la page ---------------- */
-function setupIntro(mm) {
-  mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const lines = document.querySelectorAll('[data-intro] .line-mask > span');
-    const after = document.querySelectorAll('[data-intro-after]');
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    if (lines.length) tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 1.2, stagger: 0.09 }, 0.15);
-    if (after.length) tl.fromTo(after, { y: 18, autoAlpha: 0.001 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.08, clearProps: 'transform,opacity,visibility' }, 0.45);
-    const island = document.querySelector('.nav__island');
-    if (island) tl.fromTo(island, { y: -24, autoAlpha: 0.001 }, { y: 0, autoAlpha: 1, duration: 1, clearProps: 'transform,opacity,visibility' }, 0.55);
-  });
-}
-
-/* ---------------- Liste des métiers : aperçu photo qui suit le pointeur ---------------- */
-function setupServiceList() {
-  const list = document.querySelector('[data-service-list]');
-  const preview = document.querySelector('[data-service-preview]');
-  if (!list || !preview || !fine.matches) return;
-  const imgs = preview.querySelectorAll('[data-for]');
-  const xTo = gsap.quickTo(preview, 'x', { duration: 0.7, ease: 'power3.out' });
-  const yTo = gsap.quickTo(preview, 'y', { duration: 0.7, ease: 'power3.out' });
-  let active = null;
-  list.addEventListener('pointermove', (e) => {
-    const r = list.getBoundingClientRect();
-    xTo(e.clientX - r.left);
-    yTo(e.clientY - r.top);
-  });
-  list.querySelectorAll('[data-service]').forEach((row) => {
-    row.addEventListener('pointerenter', () => {
-      const id = row.dataset.service;
-      if (id === active) return;
-      active = id;
-      preview.classList.add('is-on');
-      imgs.forEach((im) => im.classList.toggle('is-on', im.dataset.for === id));
-    });
-  });
-  list.addEventListener('pointerleave', () => { preview.classList.remove('is-on'); active = null; });
+/* ---------------- Formulaire : sujet présélectionné depuis l'URL ---------------- */
+function setupSubject() {
+  const sel = document.querySelector('[data-subject]');
+  if (!sel) return;
+  const v = new URLSearchParams(location.search).get('sujet');
+  if (v && sel.querySelector(`option[value="${CSS.escape(v)}"]`)) sel.value = v;
 }
 
 /* ---------------- Circuit hydraulique ---------------- */
@@ -249,49 +218,22 @@ function setupForm() {
   });
 }
 
-/* ---------------- Bassin ---------------- */
-async function setupWater() {
-  const canvases = document.querySelectorAll('canvas[data-water]');
-  if (!canvases.length) return;
-  const run = async () => {
-    const { initWater } = await import('./water.js');
-    canvases.forEach((c) => {
-      const api = initWater(c, { fillOnStart: c.dataset.water === 'hero' && !sessionStorage.getItem('aigo-filled'), interactive: true, ambient: true });
-      if (!api) return;
-      c.closest('.bassin')?.classList.add('is-live');
-      if (c.dataset.water === 'hero') sessionStorage.setItem('aigo-filled', '1');
-      const btn = c.closest('.bassin')?.querySelector('[data-water-pause]');
-      if (btn) {
-        btn.hidden = false;
-        btn.addEventListener('click', () => {
-          const p = btn.getAttribute('aria-pressed') !== 'true';
-          btn.setAttribute('aria-pressed', String(p));
-          btn.textContent = p ? 'Relancer l’eau' : 'Figer l’eau';
-          api.setPaused(p);
-        });
-      }
-    });
-  };
-  // après le premier rendu pour ne pas peser sur le LCP
-  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 900 });
-  else setTimeout(run, 300);
-}
-
 /* ---------------- Démarrage ---------------- */
 function boot() {
   root.classList.add('js');
   setupMenu();
-  setupNavHide();
-  setupLenis();
+  setupNav();
+  setupGlass();
+  initMotion({ lenis: { anchors: { offset: -96 } }, pinMinWidth: '64em' });
+  if (fine.matches) initMagnetic();
   const mm = gsap.matchMedia();
-  setupIntro(mm);
-  setupReveals(mm);
-  setupServiceList();
+  setupHero(mm);
+  setupRead(mm);
   setupCircuit();
   setupDiagnostic();
   setupToc();
   setupForm();
-  setupWater();
+  setupSubject();
   window.addEventListener('load', () => ScrollTrigger.refresh());
 }
 

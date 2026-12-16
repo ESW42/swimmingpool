@@ -43,14 +43,14 @@ const dy: Record<string, number> = { 'Les Baux-de-Provence': -16, 'Paradou': 10,
   </svg>
 </figure>
 <style>
-  .zmap { margin: 0; }
+  .zmap { margin: 0; padding: clamp(0.75rem, 2.5vw, 2.25rem); border-radius: var(--radius); background: var(--lagoon-2); }
   .zmap svg { width: 100%; height: auto; }
   .zmap__r { fill: none; stroke: rgb(233 241 239 / 0.28); stroke-dasharray: 3 6; }
   .zmap__ridge { fill: none; stroke: rgb(233 241 239 / 0.55); stroke-width: 1.5; stroke-linecap: round; }
   .zmap__ridge-lbl, .zmap__km { font-family: var(--f-data); font-size: 12px; fill: rgb(233 241 239 / 0.6); letter-spacing: 0.08em; }
   .zmap__c circle { fill: var(--foam); }
   .zmap__c text { font-family: var(--f-body); font-size: 14.5px; fill: rgb(233 241 239 / 0.88); }
-  .zmap__c.is-home text { font-family: var(--f-display); font-size: 24px; fill: #fff; }
+  .zmap__c.is-home text { font-family: var(--f-display); font-weight: 400; font-size: 26px; fill: #fff; }
   .zmap__halo { fill: none !important; stroke: var(--foam); stroke-width: 1; opacity: 0.6; }
   @media (max-width: 700px) {
     .zmap__c:not(.is-home) text, .zmap__ridge-lbl, .zmap__km { display: none; }

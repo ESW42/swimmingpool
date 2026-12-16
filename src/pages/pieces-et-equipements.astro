@@ -23,6 +23,7 @@ const families = [
   h1={['Les pièces,', 'fournies et posées.']}
   kw="Pièces et équipements de piscine à Saint-Rémy-de-Provence"
   lead="Les pièces d’usure courantes sont dans le camion, le reste arrive à l’atelier en quelques jours. Nous posons, réglons et garantissons."
+  brief="Aigo fournit et pose les équipements de piscine dans les Alpilles : pompes de filtration, filtres, électrolyseurs au sel, pompes à chaleur, robots et pièces d’usure. Les pièces courantes sont dans le camion, les autres arrivent à l’atelier de Saint-Rémy-de-Provence en quelques jours. Nous réglons et garantissons ce que nous posons."
   photo="bassin-couloir-vue-aerienne"
   photoAlt="Couloir de nage vu du ciel, terrasse en bois et transats"
   photoPosition="50% 60%"
@@ -54,8 +55,8 @@ const families = [
     <section class="section" style="padding-top:0" aria-label="Schéma du circuit"><div class="wrap"><Circuit /></div></section>
     <section class="section on-ink" aria-labelledby="t-fam">
       <div class="wrap">
-        <h2 id="t-fam" class="h2" style="margin-bottom:3.5rem" data-lines><span class="line-mask"><span>À l’atelier</span></span><span class="line-mask"><span>et dans le camion.</span></span></h2>
-        <div class="fam" data-stagger>
+        <h2 id="t-fam" class="h2" style="margin-bottom:3.5rem" data-reveal="lines">À l’atelier et <em>dans le camion.</em></h2>
+        <div class="fam" data-reveal="items">
           {families.map((f, i) => (
             <div class="fam__c">
               <p class="kicker-num">{String(i + 1).padStart(2, '0')}</p>

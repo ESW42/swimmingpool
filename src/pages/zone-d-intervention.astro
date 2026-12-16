@@ -27,17 +27,17 @@ const schema = [{
   <header class="page-head wrap">
     <Crumbs items={[{ label: 'Zone d’intervention' }]} />
     <div class="page-head__grid">
-      <h1 class="page-head__title" data-intro>
-        <span class="display" style="display:block;font-size:clamp(3rem,1.4rem + 4.8vw,6.8rem)"><span class="line-mask"><span>Vingt communes,</span></span><span class="line-mask"><span>un seul atelier.</span></span></span>
-        <span style="display:block;margin-top:1.4rem;font-weight:500;font-size:var(--t-lead)" data-intro-after>Pisciniste dans les Alpilles, la Montagnette et le val de Durance</span>
+      <h1 class="page-head__title">
+        <span class="eyebrow" style="margin-bottom:1.6rem" data-intro-item>Pisciniste dans les Alpilles, la Montagnette et le val de Durance</span>
+        <span class="display" data-reveal="lines">Vingt communes, <em>un seul atelier.</em></span>
       </h1>
-      <div class="page-head__aside" data-intro-after>
+      <div class="page-head__aside" data-intro-item>
         <p class="lead">Nos techniciens partent chaque matin de Saint-Rémy-de-Provence. Les tournées sont organisées par secteur pour rester à moins de vingt-cinq minutes de chaque bassin.</p>
       </div>
     </div>
   </header>
 
-  <section class="on-ink zp" aria-label="Carte">
+  <section class="zp" aria-label="Carte">
     <div class="wrap"><ZoneMap /></div>
   </section>
 
@@ -60,7 +60,7 @@ const schema = [{
 
   <section class="section" style="padding-top:0">
     <div class="wrap split">
-      <div class="split__side"><h2 class="h2" data-lines><span class="line-mask"><span>Hors de</span></span><span class="line-mask"><span>la zone&#8239;?</span></span></h2></div>
+      <div class="split__side"><h2 class="h2" data-reveal="lines">Hors de <em>la zone&#8239;?</em></h2></div>
       <div class="split__main prose">
         <p>Pour une construction ou une rénovation, nous nous déplaçons plus loin : Arles, Cavaillon, Avignon sud, Salon-de-Provence. L’entretien hebdomadaire reste limité à vingt kilomètres environ, pour tenir les délais de dépannage.</p>
         <p>Votre commune n’est pas dans la liste mais elle est proche&#8239;? <a href="/contact/">Écrivez-nous</a>, nous vous répondons honnêtement si nous pouvons passer chaque semaine.</p>
@@ -71,7 +71,7 @@ const schema = [{
   <CtaBand />
 </Base>
 <style>
-  .zp { padding-block: clamp(2rem, 4vw, 4rem); }
+  .zp { padding-block: clamp(1rem, 3vw, 3rem) 0; }
   .zg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem var(--gutter); }
   .zg__col .h3 { margin-bottom: 0.6rem; }
   .zg__col > p { margin-bottom: 1.6rem; }

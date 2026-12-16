@@ -96,7 +96,7 @@ const { compact = false } = Astro.props;
             <h4 class="data">Quand nous appeler</h4>
             <p>{s.call}</p>
             <p class="data diag__delay">{s.delay}</p>
-            <a class="btn" href={`tel:${site.phoneIntl}`}>Appeler l’atelier <span class="btn__chip"><Arrow dir="e" /></span></a>
+            <a class="btn btn--ink" href={`tel:${site.phoneIntl}`}><span class="btn__label"><span>Appeler l’atelier</span><span aria-hidden="true">Appeler l’atelier</span></span><span class="btn__chip"><Arrow dir="e" /></span></a>
           </div>
         </div>
       </article>
@@ -119,7 +119,7 @@ const { compact = false } = Astro.props;
   .diag__btn:hover { color: var(--ink); }
   .diag__btn[aria-pressed='true'] { color: var(--ink); font-weight: 500; }
   .diag__btn[aria-pressed='true'] :global(svg), .diag__btn:hover :global(svg) { opacity: 1; transform: none; }
-  .diag__answer { padding: 2.25rem clamp(1.25rem, 3vw, 2.75rem) 2.5rem; background: var(--stone-hi); border-radius: 6px; box-shadow: 0 0 0 1px rgb(15 34 38 / 0.06); }
+  .diag__answer { padding: 2.25rem clamp(1.25rem, 3vw, 2.75rem) 2.5rem; background: var(--paper-2); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line); }
   .diag__answer + .diag__answer { margin-top: 1.5rem; }
   :global(.is-js) > .diag__answers > .diag__answer + .diag__answer { margin-top: 0; }
   .diag__answer .h3 { margin-bottom: 1rem; }

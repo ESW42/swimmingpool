@@ -1,0 +1,11 @@
+---
+// Bouton pilule : libellé qui roule au survol, pastille avec flèche.
+import Arrow from './Arrow.astro';
+interface Props { href: string; variant?: 'ink' | 'glass' | 'line' | 'paper' | 'nav'; dir?: 'ne' | 'e' | 'down'; class?: string; magnetic?: boolean }
+const { href, variant = 'ink', dir = 'ne', class: cls, magnetic = true } = Astro.props;
+const label = await Astro.slots.render('default');
+---
+<a href={href} class:list={['btn', `btn--${variant}`, { glass: variant === 'glass' }, cls]} data-magnetic={magnetic ? '4' : undefined}>
+  <span class="btn__label" data-magnetic-label><span set:html={label} /><span aria-hidden="true" set:html={label} /></span>
+  <span class="btn__chip"><Arrow dir={dir} /></span>
+</a>

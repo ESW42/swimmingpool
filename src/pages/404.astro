@@ -1,30 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
-import Arrow from '../components/Arrow.astro';
+import Btn from '../components/Btn.astro';
+import Photo from '../components/Photo.astro';
 ---
-<Base title="Page introuvable | Aigo, piscinistes" description="Cette page n’existe pas ou a changé d’adresse. Retrouvez l’entretien, le dépannage et la construction de piscine depuis l’accueil d’Aigo." noindex>
-  <section class="nf">
-    <div class="bassin nf__bassin">
-      <div class="bassin__water"><img class="bassin__poster" src="/textures/bassin-poster.webp" alt="" width="1600" height="1200" /><canvas data-water="404" aria-hidden="true"></canvas></div>
-    </div>
+<Base title="Page introuvable | Aigo, piscinistes" description="Cette page n’existe pas ou a changé d’adresse. Retrouvez l’entretien, le dépannage et la construction de piscine depuis l’accueil d’Aigo." noindex navOnPhoto>
+  <section class="nf on-ink" data-hero>
+    <div class="nf__media" aria-hidden="true"><Photo fill priority name="margelle-debordement-detail" alt="" sizes="100vw" /></div>
     <div class="wrap nf__text">
-      <p class="data">Erreur 404</p>
-      <h1 class="display">Cette page<br />a pris l’eau.</h1>
+      <p class="eyebrow" data-intro-item>Erreur 404</p>
+      <h1 class="display display--hero" data-reveal="lines">Cette page est <em>passée par-dessus bord.</em></h1>
       <p class="lead">L’adresse a peut-être changé. Le reste du site, lui, est bien à flot.</p>
-      <p style="display:flex;flex-wrap:wrap;gap:.7rem"><a class="btn btn--light" href="/">Retour à l’accueil <span class="btn__chip"><Arrow /></span></a><a class="btn btn--ghost" href="/contact/">Nous écrire <span class="btn__chip"><Arrow dir="e" /></span></a></p>
+      <div class="nf__ctas">
+        <Btn href="/" variant="glass">Retour à l’accueil</Btn>
+        <Btn href="/depannage-piscine/" variant="glass" dir="e">Dépannage</Btn>
+        <Btn href="/contact/" variant="glass" dir="e">Nous écrire</Btn>
+      </div>
     </div>
   </section>
 </Base>
 <style>
-  .nf { position: relative; min-height: 100svh; display: grid; align-items: end; padding-block: 8rem 4rem; color: var(--foam); }
-  .nf__bassin { position: absolute; inset: 0.75rem; border-radius: 8px; overflow: clip; }
-  .nf__bassin .bassin__water { position: absolute; inset: 0; }
-  .nf__bassin img, .nf__bassin canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .nf__bassin canvas { opacity: 0; transition: opacity 600ms; }
-  .nf__bassin.is-live canvas { opacity: 1; }
-  .nf__bassin::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(8 54 64 / 0) 30%, rgb(8 54 64 / 0.82)); pointer-events: none; }
-  .nf__text { position: relative; z-index: 1; pointer-events: none; }
-  .nf__text a { pointer-events: auto; }
-  .nf__text .display { margin: 1rem 0 1.4rem; font-size: clamp(3.2rem, 1.4rem + 6vw, 8rem); }
-  .nf__text .lead { color: rgb(233 241 239 / 0.9); margin-bottom: 2rem; }
+  .nf { position: relative; min-height: 100svh; display: grid; align-items: end; isolation: isolate; padding-block: 9rem clamp(2.5rem, 5vw, 4.5rem); }
+  .nf__media { position: absolute; inset: 0; z-index: -1; }
+  .nf__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .nf__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(11 16 19 / 0.85) 0%, rgb(11 16 19 / 0.3) 60%, rgb(11 16 19 / 0.35) 100%); }
+  .nf__text .display { margin: 1.4rem 0 1.6rem; max-width: 13ch; }
+  .nf__text .lead { color: rgb(242 240 235 / 0.86); margin-bottom: 2.2rem; max-width: 40ch; }
+  .nf__ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 </style>

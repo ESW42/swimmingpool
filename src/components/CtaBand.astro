@@ -1,18 +1,23 @@
 ---
 import { site } from '../data/site';
-import Arrow from './Arrow.astro';
-interface Props { title?: string; text?: string }
-const { title = 'Parlons de votre bassin.', text = 'Un appel suffit pour savoir si nous pouvons passer cette semaine. Devis gratuit, envoyé sous 48 heures ouvrées.' } = Astro.props;
+import Btn from './Btn.astro';
+import Photo from './Photo.astro';
+interface Props { title?: string; text?: string; photo?: string }
+const { title = 'Parlons de votre bassin.', text = 'Un appel suffit pour savoir si nous pouvons passer cette semaine. Devis gratuit, envoyé sous 48 heures ouvrées.', photo = 'villa-pierre-debordement-crepuscule' } = Astro.props;
 ---
-<section class="cta-band on-deep" aria-labelledby="cta-title">
+<section class="cta-band on-photo" aria-labelledby="cta-title">
+  <div class="cta-band__media"><Photo fill name={photo} alt="" sizes="100vw" parallax={0.12} /></div>
   <div class="wrap cta-band__grid">
     <div>
-      <h2 id="cta-title" class="h2" data-lines><span class="line-mask"><span>{title}</span></span></h2>
+      <p class="eyebrow" style="margin-bottom:1.5rem">Devis gratuit</p>
+      <h2 id="cta-title" class="display" data-reveal="lines">{title}</h2>
     </div>
     <div>
       <p class="lead">{text}</p>
-      <a class="btn btn--light" href="/contact/">Demander un devis <span class="btn__chip"><Arrow /></span></a>
-      <a class="btn btn--ghost" href={`tel:${site.phoneIntl}`}>Appeler le {site.phone} <span class="btn__chip"><Arrow dir="e" /></span></a>
+      <div class="cta-band__ctas">
+        <Btn href="/contact/" variant="glass">Demander un devis</Btn>
+        <Btn href={`tel:${site.phoneIntl}`} variant="glass" dir="e" magnetic={false}>{site.phone}</Btn>
+      </div>
     </div>
   </div>
 </section>
