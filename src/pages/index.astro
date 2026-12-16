@@ -92,7 +92,7 @@ const faqSchema = {
       <Photo fill name="villa-pierre-debordement-crepuscule" alt="" sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" parallax={0.12} position="62% 55%" />
     </div>
     <div class="wrap band__inner">
-      <p class="display band__text" data-reveal="lines">Le calcaire, le mistral et les étés à 35&#8239;°C fatiguent une piscine plus vite qu’ailleurs. <em>Nous réglons l’entretien sur ce climat.</em></p>
+      <p class="display band__text" data-read>Le calcaire, le mistral et les étés à 35&#8239;°C fatiguent une piscine plus vite qu’ailleurs. <em>Nous réglons l’entretien sur ce climat.</em></p>
     </div>
   </section>
 
@@ -249,7 +249,7 @@ const faqSchema = {
         {articles.slice(0, 3).map((a) => (
           <li>
             <a class="jcard" href={`/conseils/${a.slug}/`}>
-              <Photo name={a.photo} alt="" ratio="4 / 3" sizes="(max-width: 900px) 100vw, 30vw" />
+              <Photo name={a.photo} alt="" ratio="4 / 3" sizes="(max-width: 900px) 100vw, 30vw" reveal={false} />
               <span class="data jcard__k">{a.short} · {a.minutes} min de lecture</span>
               <h3 class="h3 jcard__t">{a.title}</h3>
             </a>

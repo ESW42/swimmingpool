@@ -327,7 +327,7 @@ function setupIntro(T) {
       autoSplit: true, // re-split on font load/resize; the returned tween is time-synced
       onSplit: (self) => (headTween = gsap.from(self.lines, {
         yPercent: 120, duration: T.dur5 * 1.1, ease: 'motionOutExpo', stagger: T.staggerLines,
-        onComplete: () => self.revert(), // restore the original DOM (a11y, find-in-page, text spacing)
+        // no revert: un-splitting re-flows the lines and the heading shifts by a pixel
       })),
     });
   } else if (heading) {
@@ -393,7 +393,6 @@ function revealLines(el, T) {
     type: 'lines', mask: 'lines', linesClass: 'rv-line', aria: 'auto', autoSplit: true,
     onSplit: (self) => track(gsap.from(self.lines, {
       yPercent: 120, duration: T.dur5, ease: 'motionOutExpo', stagger: T.staggerLines,
-      onComplete: () => self.revert(),
     })),
   });
 }

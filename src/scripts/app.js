@@ -107,12 +107,120 @@ function setupRead(mm) {
       splits.push(split);
       // plancher de contraste : les mots « en attente » restent lisibles (≥ 3:1 en grand corps)
       const cs = getComputedStyle(root);
+      const dark = !!el.closest('.on-ink');
+      if (dark) {
+        // sur fond sombre : chaque mot part de sa propre couleur, atténuée
+        split.words.forEach((w) => { w.dataset.to = getComputedStyle(w).color; });
+        gsap.fromTo(split.words, { color: 'rgba(242, 240, 235, 0.36)' }, {
+          color: (i, w) => w.dataset.to, ease: 'none', stagger: 0.1,
+          scrollTrigger: { trigger: el, start: 'top 88%', end: 'bottom 55%', scrub: true },
+        });
+        return;
+      }
       gsap.fromTo(split.words, { color: cs.getPropertyValue('--ink-3').trim() || '#7a8286' }, {
         color: cs.getPropertyValue('--ink').trim() || '#0d1215', ease: 'none', stagger: 0.1,
         scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true },
       });
     });
     return () => splits.forEach((s) => s.revert());
+  });
+}
+
+/* ---------------- Petits gestes au scroll (surtout mobile) ----------------
+   Règle : transform, opacity et clip-path seulement ; l'état de départ est posé
+   dans l'image où l'animation commence, jamais avant (contenu visible sans JS). */
+const once = (el, start, fn) => ScrollTrigger.create({ trigger: el, start, once: true, onEnter: (st) => {
+  // arrivée par ancre ou lancer rapide : on laisse l'élément tel quel
+  if (st.scroll() - st.start > innerHeight * 0.5) return;
+  fn();
+} });
+
+function curtain(media, delay = 0) {
+  const img = media.querySelector('img');
+  const tl = gsap.timeline({ delay });
+  tl.fromTo(media, { clipPath: 'inset(18% 10% 18% 10% round 28px)' },
+    { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.15, ease: 'motionOutExpo', clearProps: 'clipPath' }, 0);
+  if (img) tl.fromTo(img, { scale: 1.3 }, { scale: 1.12, duration: 1.4, ease: 'motionOutExpo' }, 0);
+  return tl;
+}
+
+function setupGestures(mm) {
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    // Traits des sur-titres qui se dessinent
+    document.querySelectorAll('.eyebrow:not(.eyebrow--plain)').forEach((e) => {
+      if (e.closest('[data-hero], [data-intro]') || e.getBoundingClientRect().top < innerHeight) return;
+      once(e, 'top 92%', () => { e.classList.add('ey-arm'); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('ey-in'))); });
+    });
+
+    // Chiffres qui défilent (48 h, 20 km, 1 / sem.)
+    document.querySelectorAll('.manifesto__facts .num').forEach((dd) => {
+      const t = dd.firstChild;
+      if (!t || t.nodeType !== 3) return;
+      const m = t.nodeValue.match(/^(\d+)(.*)$/s);
+      if (!m) return;
+      const end = +m[1], rest = m[2];
+      once(dd, 'top 90%', () => {
+        const span = document.createElement('span');
+        span.className = 'count';
+        span.textContent = m[1];
+        t.nodeValue = rest;
+        dd.insertBefore(span, t);
+        span.style.minWidth = span.offsetWidth + 'px'; // largeur réservée : rien ne bouge autour
+        const o = { v: 0 };
+        gsap.to(o, { v: end, duration: end > 5 ? 1.4 : 0.6, ease: 'power3.out',
+          onUpdate: () => { span.textContent = Math.round(o.v); },
+          onComplete: () => { span.replaceWith(document.createTextNode(m[1])); t.parentNode && dd.normalize(); } });
+      });
+    });
+
+    // Carte : cercles qui s'ouvrent depuis l'atelier, repères qui tombent par distance
+    document.querySelectorAll('[data-zmap]').forEach((map) => {
+      once(map, 'top 80%', () => {
+        const rings = map.querySelectorAll('.zmap__r');
+        const pins = [...map.querySelectorAll('.zmap__c:not(.is-home)')];
+        const home = map.querySelector('.zmap__c.is-home');
+        gsap.fromTo(rings, { scale: 0.2, opacity: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' },
+          { scale: 1, opacity: 1, duration: 1.6, ease: 'motionOutExpo', stagger: 0.12, clearProps: 'transform,opacity' });
+        if (home) gsap.fromTo(home, { scale: 0.4, opacity: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' },
+          { scale: 1, opacity: 1, duration: 0.9, ease: 'back.out(2)', clearProps: 'transform,opacity' });
+        pins.sort((a, b) => (+a.dataset.km || 0) - (+b.dataset.km || 0));
+        gsap.fromTo(pins, { y: -14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.7, ease: 'back.out(2.2)', stagger: 0.045, delay: 0.25, clearProps: 'transform,opacity' });
+      });
+    });
+  });
+
+  // Mobile et tablette : la piste horizontale n'est pas épinglée, on anime chaque carte
+  mm.add('(prefers-reduced-motion: no-preference) and (max-width: 63.99em)', () => {
+    document.querySelectorAll('.trade, .jcard').forEach((card) => {
+      const media = card.querySelector('.trade__media, .photo__in');
+      const body = card.querySelectorAll('.trade__n, .trade__t, .trade__l, .jcard__k, .jcard__t');
+      const go = card.querySelector('.trade__go');
+      if (card.getBoundingClientRect().top < innerHeight) return;
+      once(card, 'top 88%', () => {
+        if (media) curtain(media);
+        if (go) gsap.fromTo(go, { scale: 0.4, rotate: -90, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: 0.8, delay: 0.45, ease: 'back.out(2)', clearProps: 'transform,opacity' });
+        if (body.length) gsap.fromTo(body, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, delay: 0.2, stagger: 0.07, ease: 'motionOutQuart', clearProps: 'transform,opacity' });
+      });
+      // léger parallaxe de la photo dans son cadre pendant le défilement
+      const img = media?.querySelector('img');
+      if (img) gsap.fromTo(img, { yPercent: -4, scale: 1.12 }, { yPercent: 4, scale: 1.12, ease: 'none',
+        scrollTrigger: { trigger: media, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+
+  });
+
+  // Téléphone : la photo du hero avance doucement, le texte s'efface en montant
+  mm.add('(prefers-reduced-motion: no-preference) and (max-width: 47.99em)', () => {
+    const hero = document.querySelector('[data-hero]');
+    const img = hero?.querySelector('[data-hero-frame] img');
+    const content = hero?.querySelector('[data-hero-content]');
+    if (hero && img) {
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      tl.fromTo(img, { scale: 1 }, { scale: 1.12 }, 0);
+      if (content) tl.fromTo(content, { y: 0, opacity: 1 }, { y: -60, opacity: 0.2 }, 0);
+      return () => gsap.set([img, content].filter(Boolean), { clearProps: 'transform,opacity' });
+    }
   });
 }
 
@@ -226,6 +334,7 @@ function startMotion() {
   const mm = gsap.matchMedia();
   setupHero(mm);
   setupRead(mm);
+  setupGestures(mm);
   setupCircuit();
   window.addEventListener('load', () => ScrollTrigger.refresh());
 }

@@ -1,61 +1,103 @@
 ---
-// Carte schématique : les communes à leur vraie position (projection locale),
-// les cercles de 10 et 20 km autour de l'atelier, et la ligne de crête des Alpilles.
+// Carte réelle de la zone : relief (modèle numérique de terrain), limites
+// communales IGN, Rhône, Durance, Canal des Alpines et grandes routes
+// (OpenStreetMap via Overture Maps). Fond généré par scripts/carte/build.py,
+// en projection Web Mercator ; les repères ci-dessous utilisent la même.
 import { communes, site } from '../data/site';
-const W = 1000, H = 640;
-const lng0 = 4.62, lng1 = 5.08, lat0 = 43.655, lat1 = 43.905;
-const kx = W / (lng1 - lng0), ky = H / (lat1 - lat0);
-// à 43,8° de latitude, 1° de longitude ≈ 80,3 km et 1° de latitude ≈ 111,1 km
-const sx = kx / 80.3, sy = ky / 111.1;
-const px = (lng: number) => (lng - lng0) * kx;
-const py = (lat: number) => (lat1 - lat) * ky;
-const cx = px(site.geo.lng), cy = py(site.geo.lat);
-const ridge = [[4.665, 43.718], [4.72, 43.735], [4.77, 43.742], [4.80, 43.752], [4.835, 43.765], [4.87, 43.766], [4.91, 43.757], [4.95, 43.742], [4.99, 43.738], [5.03, 43.745]];
-const ridgeD = ridge.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(y).toFixed(1)}`).join(' ');
-const labelRight = new Set(['Saint-Rémy-de-Provence', 'Eygalières', 'Mollégès', 'Cabannes', 'Noves', 'Orgon', 'Plan-d’Orgon', 'Saint-Andiol', 'Aureille', 'Mouriès', 'Eyragues', 'Châteaurenard', 'Maussane-les-Alpilles']);
-// Décalages verticaux pour éviter les chevauchements
-const dy: Record<string, number> = { 'Les Baux-de-Provence': -16, 'Paradou': 10, 'Maussane-les-Alpilles': -2 };
+import P0 from '../data/zone-map.json';
+const { W, H, X0, Y0, S, N } = P0;
+const mx = (lng: number) => ((lng + 180) / 360 * N - X0) * S;
+const my = (lat: number) => { const r = lat * Math.PI / 180; return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * N - Y0) * S; };
+const cx = mx(site.geo.lng), cy = my(site.geo.lat);
+// rayon en unités de carte : 1 km ≈ 1 / (111,32 × cos φ) degré de longitude
+const kmX = (km: number) => mx(site.geo.lng + km / (111.32 * Math.cos(site.geo.lat * Math.PI / 180))) - cx;
+const r20 = kmX(20), r10 = kmX(10), km5 = kmX(5);
+const key = new Set(['Saint-Rémy-de-Provence', 'Tarascon', 'Châteaurenard', 'Orgon', 'Mouriès', 'Les Baux-de-Provence', 'Eygalières', 'Cabannes', 'Fontvieille']);
+const left = new Set(['Tarascon', 'Saint-Étienne-du-Grès', 'Fontvieille', 'Paradou', 'Graveson', 'Maillane', 'Les Baux-de-Provence']);
+const dy: Record<string, number> = { 'Paradou': 12, 'Maussane-les-Alpilles': -6, 'Les Baux-de-Provence': -10, 'Graveson': -4, 'Maillane': 6, 'Saint-Andiol': 8, 'Cabannes': -4, 'Plan-d’Orgon': -8 };
+const towns = [
+  { n: 'Arles', lng: 4.6301, lat: 43.6766 },
+  { n: 'Cavaillon', lng: 5.0383, lat: 43.8374 },
+];
+const pts = communes.map((c) => ({ ...c, x: mx(c.lng), y: my(c.lat) }));
 ---
-<figure class="zmap">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="zmap-t zmap-d">
-    <title id="zmap-t">Communes desservies autour de Saint-Rémy-de-Provence</title>
-    <desc id="zmap-d">Carte schématique : {communes.length} communes dans un rayon d’environ 20 kilomètres autour de l’atelier, de Tarascon à Orgon et de Châteaurenard à Mouriès.</desc>
-    <ellipse cx={cx} cy={cy} rx={20 * sx} ry={20 * sy} class="zmap__r" />
-    <ellipse cx={cx} cy={cy} rx={10 * sx} ry={10 * sy} class="zmap__r" />
-    <path d={ridgeD} class="zmap__ridge" />
-    <text x={px(4.93)} y={py(43.733)} class="zmap__ridge-lbl">CHAÎNE DES ALPILLES</text>
-    <text x={cx} y={cy + 10 * sy - 8} text-anchor="middle" class="zmap__km">10 km</text>
-    <text x={cx - 20 * sx * 0.707 + 10} y={cy + 20 * sy * 0.707 - 6} class="zmap__km">20 km</text>
-    {communes.map((c) => {
-      const x = px(c.lng), y = py(c.lat);
-      const home = c.km === 0;
-      const right = labelRight.has(c.name);
-      return (
-        <g class:list={['zmap__c', { 'is-home': home }]}>
-          {home && <circle cx={x} cy={y} r="14" class="zmap__halo" />}
-          <circle cx={x} cy={y} r={home ? 6 : 3.5} />
-          {home
-            ? <text x={x} y={y - 24} text-anchor="middle">{c.name}</text>
-            : <text x={right ? x + 10 : x - 10} y={y + 4 + (dy[c.name] ?? 0)} text-anchor={right ? 'start' : 'end'}>{c.name}</text>}
-        </g>
-      );
-    })}
-  </svg>
+<figure class="zmap" data-zmap>
+  <div class="zmap__frame" style={`aspect-ratio:${W} / ${H}`}>
+    <img class="zmap__relief" src="/img/carte-relief-alpilles.webp" alt="" width="2000" height={Math.round(2000 * H / W)} loading="lazy" decoding="async" />
+    <img class="zmap__lines" src="/img/carte-alpilles-traits.svg" alt="" width={W} height={H} loading="lazy" decoding="async" />
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="zmap-t zmap-d">
+      <title id="zmap-t">Carte des communes desservies autour de Saint-Rémy-de-Provence</title>
+      <desc id="zmap-d">Carte du relief des Alpilles avec le Rhône, la Durance, l’autoroute A7 et les {communes.length} communes desservies dans un rayon d’environ 20 kilomètres autour de l’atelier, de Tarascon à Orgon et de Châteaurenard à Mouriès.</desc>
+      <circle cx={cx} cy={cy} r={r20} class="zmap__r zmap__r--20" />
+      <circle cx={cx} cy={cy} r={r10} class="zmap__r" />
+      <text x={cx - r20 * 0.9 + 10} y={cy + r20 * 0.42} class="zmap__km">20 km</text>
+      <text x={cx} y={cy + r10 + 18} text-anchor="middle" class="zmap__km is-wide">10 km</text>
+
+      <text x={mx(4.66)} y={my(43.905)} class="zmap__geo zmap__geo--water" transform={`rotate(62 ${mx(4.66)} ${my(43.905)})`}>Rhône</text>
+      <text x={mx(4.975)} y={my(43.902)} class="zmap__geo zmap__geo--water" transform={`rotate(-24 ${mx(4.975)} ${my(43.902)})`}>Durance</text>
+      <text x={mx(4.875)} y={my(43.733)} class="zmap__geo" letter-spacing="0.3em">ALPILLES</text>
+      <text x={mx(4.985)} y={my(43.84)} class="zmap__road is-wide">A7</text>
+
+      {towns.map((t) => (
+        <g class="zmap__town is-wide"><circle cx={mx(t.lng)} cy={my(t.lat)} r="2.6" /><text x={mx(t.lng) + 7} y={my(t.lat) + 4}>{t.n}</text></g>
+      ))}
+
+      {pts.map((c, i) => {
+        const home = c.km === 0;
+        const l = left.has(c.name);
+        return (
+          <g class:list={['zmap__c', { 'is-home': home, 'is-key': key.has(c.name) }]} data-km={c.km}>
+            {home && <circle cx={c.x} cy={c.y} r="17" class="zmap__halo" />}
+            <circle cx={c.x} cy={c.y} r={home ? 7 : 4} class="zmap__dot" />
+            {home
+              ? <text x={c.x} y={c.y - 26} text-anchor="middle">Saint-Rémy</text>
+              : <text x={l ? c.x - 9 : c.x + 9} y={c.y + 4.5 + (dy[c.name] ?? 0)} text-anchor={l ? 'end' : 'start'}>{c.name}</text>}
+          </g>
+        );
+      })}
+
+      <g class="zmap__scale" transform={`translate(${W - 40 - km5} ${H - 34})`}>
+        <path d={`M0 0 H${km5}`} /><path d={`M0 -5 V5 M${km5} -5 V5`} />
+        <text x={km5 / 2} y="-10" text-anchor="middle">5 km</text>
+      </g>
+      <g class="zmap__north" transform={`translate(${W - 34} 40)`}>
+        <path d="M0 -16 L6 6 L0 2 L-6 6 Z" /><text y="22" text-anchor="middle">N</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="zmap__src">Relief&#8239;: Terrarium (Mapzen, AWS Open Data). Limites communales&#8239;: IGN / INSEE. Routes et cours d’eau&#8239;: © les contributeurs OpenStreetMap, via Overture Maps.</figcaption>
 </figure>
 <style>
-  .zmap { margin: 0; padding: clamp(0.75rem, 2.5vw, 2.25rem); border-radius: var(--radius); background: var(--lagoon-2); }
-  .zmap svg { width: 100%; height: auto; }
-  .zmap__r { fill: none; stroke: rgb(233 241 239 / 0.28); stroke-dasharray: 3 6; }
-  .zmap__ridge { fill: none; stroke: rgb(233 241 239 / 0.55); stroke-width: 1.5; stroke-linecap: round; }
-  .zmap__ridge-lbl, .zmap__km { font-family: var(--f-data); font-size: 12px; fill: rgb(233 241 239 / 0.6); letter-spacing: 0.08em; }
-  .zmap__c circle { fill: var(--foam); }
-  .zmap__c text { font-family: var(--f-body); font-size: 14.5px; fill: rgb(233 241 239 / 0.88); }
-  .zmap__c.is-home text { font-family: var(--f-display); font-weight: 400; font-size: 26px; fill: #fff; }
-  .zmap__halo { fill: none !important; stroke: var(--foam); stroke-width: 1; opacity: 0.6; }
-  @media (max-width: 700px) {
-    .zmap__c:not(.is-home) text, .zmap__ridge-lbl, .zmap__km { display: none; }
-    .zmap__c circle { r: 6px; }
-    .zmap__c.is-home circle:not(.zmap__halo) { r: 9px; }
-    .zmap__c.is-home text { font-size: 44px; }
+  .zmap { margin: 0; }
+  .zmap__frame { position: relative; border-radius: var(--radius); overflow: clip; background: #f2f0eb; box-shadow: inset 0 0 0 1px var(--line); }
+  .zmap__frame > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .zmap svg { overflow: visible; }
+  .zmap__r { fill: none; stroke: var(--lagoon); stroke-opacity: 0.55; stroke-width: 1.2; stroke-dasharray: 5 7; }
+  .zmap__r--20 { stroke-opacity: 0.8; stroke-width: 1.6; }
+  .zmap__km { font-family: var(--f-data); font-size: 13px; fill: var(--lagoon); letter-spacing: 0.06em; }
+  .zmap__geo { font-family: var(--f-display); font-style: italic; font-weight: 300; font-size: 22px; fill: rgb(13 18 21 / 0.55); }
+  .zmap__geo--water { fill: #3f7f8c; font-size: 20px; }
+  .zmap__road { font-family: var(--f-data); font-size: 12px; font-weight: 500; fill: #b9652b; }
+  .zmap__town circle { fill: rgb(13 18 21 / 0.45); }
+  .zmap__town text { font-family: var(--f-body); font-size: 13px; fill: rgb(13 18 21 / 0.5); }
+  .zmap__dot { fill: var(--lagoon); stroke: #f2f0eb; stroke-width: 1.6; }
+  .zmap__c text { font-family: var(--f-body); font-size: 14px; fill: var(--ink); paint-order: stroke; stroke: rgb(242 240 235 / 0.85); stroke-width: 3.5px; stroke-linejoin: round; }
+  .zmap__c.is-home .zmap__dot { fill: var(--ink); }
+  .zmap__c.is-home text { font-family: var(--f-display); font-size: 30px; font-weight: 400; }
+  .zmap__halo { fill: rgb(23 82 94 / 0.12); stroke: var(--lagoon); stroke-width: 1; }
+  .zmap__scale path { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+  .zmap__scale text, .zmap__north text { font-family: var(--f-data); font-size: 12px; fill: var(--ink-2); }
+  .zmap__north path { fill: var(--ink); }
+  .zmap__src { margin-top: 0.7rem; font-size: 0.7rem; max-width: 70ch; line-height: 1.45; color: var(--ink-3); }
+  @media (max-width: 47.99em) {
+    .zmap__c:not(.is-key) text, .is-wide { display: none; }
+    .zmap__c text { font-size: 24px; stroke-width: 5px; }
+    .zmap__c.is-home text { font-size: 46px; }
+    .zmap__dot { r: 7px; }
+    .zmap__c.is-home .zmap__dot { r: 10px; }
+    .zmap__geo, .zmap__geo--water { font-size: 30px; }
+    .zmap__km { font-size: 22px; }
+    .zmap__src { font-size: 0.66rem; }
+    .zmap__scale text, .zmap__north text { font-size: 20px; }
   }
 </style>

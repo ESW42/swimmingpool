@@ -437,3 +437,14 @@ picture { display: contents; }
 /* Figure légendée (pages service) */
 .ep-fig { max-width: 62rem; margin-inline: auto; }
 .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; margin-top: 0.9rem; color: var(--ink-2); }
+
+/* Sur-titres : le trait se dessine (classes posées par JS au moment voulu) */
+.eyebrow.ey-arm::before { transform: scaleX(0); transform-origin: left center; }
+.eyebrow.ey-in::before { transform: scaleX(1); transition: transform 900ms var(--ease-out-expo); }
+.count { display: inline-block; font-variant-numeric: tabular-nums; }
+/* Retour tactile : la surface s'enfonce un peu sous le doigt */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .btn, .trade__link, .jcard, .offer .btn, .trouble__list a, .faq summary { transition: transform 180ms var(--ease-ui); -webkit-tap-highlight-color: transparent; }
+  .btn:active, .trade__link:active, .jcard:active, .trouble__list a:active { transform: scale(0.975); }
+  .faq summary:active { transform: translateX(4px); }
+}
