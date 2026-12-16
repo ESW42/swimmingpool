@@ -88,10 +88,11 @@ function setupHero(mm) {
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 },
     });
-    if (frame) tl.fromTo(frame, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(7% 4% 12% 4% round 28px)' }, 0);
-    if (img) tl.fromTo(img, { scale: 1 }, { scale: 1.12 }, 0);
+    // transform seulement (compositeur) : pas de clip-path recalculé à chaque image
+    if (frame) tl.fromTo(frame, { scale: 1, borderRadius: 0 }, { scale: 0.9, borderRadius: 28 }, 0);
+    if (img) tl.fromTo(img, { scale: 1 }, { scale: 1.08 }, 0);
     if (content) tl.fromTo(content, { yPercent: 0 }, { yPercent: -18 }, 0);
-    return () => { gsap.set([frame, img, content].filter(Boolean), { clearProps: 'clipPath,transform,scale' }); };
+    return () => { gsap.set([frame, img, content].filter(Boolean), { clearProps: 'transform,scale,borderRadius' }); };
   });
 }
 
@@ -219,22 +220,32 @@ function setupForm() {
 }
 
 /* ---------------- Démarrage ---------------- */
-function boot() {
-  root.classList.add('js');
-  setupMenu();
-  setupNav();
-  setupGlass();
-  initMotion({ lenis: { anchors: { offset: -96 } }, pinMinWidth: '64em' });
+function startMotion() {
+  initMotion({ lenis: { lerp: 0.16, wheelMultiplier: 1.05, anchors: { offset: -96 } }, pinMinWidth: '64em' });
   if (fine.matches) initMagnetic();
   const mm = gsap.matchMedia();
   setupHero(mm);
   setupRead(mm);
   setupCircuit();
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+}
+
+function boot() {
+  root.classList.add('js');
+  setupMenu();
+  setupNav();
+  setupGlass();
   setupDiagnostic();
   setupToc();
   setupForm();
   setupSubject();
-  window.addEventListener('load', () => ScrollTrigger.refresh());
+  // Les découpes en lignes/mots (SplitText) se mesurent avec la vraie police :
+  // on attend Boska/Switzer (plafond 1,2 s) pour ne jamais redécouper après coup.
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  let started = false;
+  const go = () => { if (!started) { started = true; startMotion(); } };
+  fontsReady.then(go, go);
+  setTimeout(go, 1200);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -399,7 +399,7 @@ function revealLines(el, T) {
 }
 
 function revealImage(el, T) {
-  const media = el.querySelector('img, video, canvas, picture, svg');
+  const media = el.querySelector('img, video, canvas, svg'); // never <picture>: display:contents takes no transform
   const tl = gsap.timeline();
   // Both ends are inset(): GSAP cannot interpolate from `none`. The start is only partly
   // clipped, so a frozen frame still shows the image.
@@ -431,7 +431,9 @@ function setupParallax() {
     const v = gsap.utils.clamp(-0.5, 0.5, parseFloat(el.dataset.parallax) || 0);
     if (!v) return;
     const isMedia = el.matches('img, video, canvas, picture');
-    const frame = isMedia ? el.parentElement : el;
+    // <picture> is display:contents (no box): measure the first real ancestor
+    let frame = isMedia ? el.parentElement : el;
+    while (frame && frame !== el && frame.tagName === 'PICTURE') frame = frame.parentElement;
     const travel = () => v * innerHeight;
     // Over-scale media so +-travel/2 never uncovers the clipping frame's edge.
     const extra = isMedia ? { scale: () => 1 + Math.abs(travel()) / Math.max(1, frame.offsetHeight) } : {};
@@ -521,7 +523,7 @@ function setupPins() {
     track.querySelectorAll('[data-pin-media]').forEach((media) => {
       gsap.fromTo(media, { scale: 1.12 }, {
         scale: 1, ease: 'none',
-        scrollTrigger: { trigger: media.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
+        scrollTrigger: { trigger: media.closest(':not(picture):not(img)') || media.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
       });
     });
     // Keyboard: tabbing into an off-screen panel scrolls the page to the scroll position that shows it.

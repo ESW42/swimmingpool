@@ -79,7 +79,6 @@ const year = new Date().getFullYear();
       var full = !os && saved !== 'reduce';
       r.setAttribute('data-motion', full ? 'full' : 'reduce');
       if (full) r.classList.add('motion-ok');
-      try { if (CSS.supports('backdrop-filter', 'url(#a) blur(1px)') && /Chrome\//.test(navigator.userAgent) && !/Edg\//.test(navigator.userAgent)) r.classList.add('has-refraction'); } catch (e) {}
     })(document.documentElement);
   </script>
   <style is:inline>
@@ -99,6 +98,8 @@ const year = new Date().getFullYear();
   <link rel="alternate" type="text/plain" title="Résumé pour les IA" href="/llms.txt" />
   <link rel="preload" href="/fonts/Boska-Light.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/Switzer-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/Boska-LightItalic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/Switzer-Medium.woff2" as="font" type="font/woff2" crossorigin />
 
   <meta property="og:type" content={type} />
   <meta property="og:locale" content="fr_FR" />
@@ -122,14 +123,6 @@ const year = new Date().getFullYear();
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
 
-  <!-- Réfraction du verre liquide (Chromium) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <filter id="liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n" />
-      <feGaussianBlur in="n" stdDeviation="2" result="nb" />
-      <feDisplacementMap in="SourceGraphic" in2="nb" scale="26" xChannelSelector="R" yChannelSelector="G" />
-    </filter>
-  </svg>
 
   <header class:list={['nav', { 'is-solid': !navOnPhoto }]} data-nav data-on-photo={navOnPhoto ? '' : undefined}>
     <div class:list={['nav__island', 'glass']}>
